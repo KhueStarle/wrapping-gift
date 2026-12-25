@@ -32,7 +32,7 @@ const LEVELS=[
 {box:[3,2],intro:'mut',jar:[[1,0]],show:{n:0,pack:1,say:[]},cust:[{t:'tho',o:[{k:'chuoisoco'}]}],
  cr:{a:{w:4,h:2,sc:1,it:{'0,0':'chuoi','1,0':'soco','2,1':'soco','3,1':'chuoi'}}},side:{m:'mi',c:'cookie'}},
 {box:[3,3],jar:[[1,1]],cust:[{t:'meo',o:[{k:'daukem'}]},{t:'tho',o:[{k:'chuoisoco'}]},{t:'gau',o:[{k:'trungpho'}]}],
- cr:{a:{w:4,h:3,sc:1,it:{'0,0':'kem','1,2':'dau','3,2':'soco','3,0':'chuoi'},da:{'3,0':1},gi:{'2,1':1}},b:{w:4,h:2,sc:1,it:{'0,0':'trung','3,1':'pho'}}},side:{m:'mi',n:'keo',c:'cookie'}}];
+ cr:{a:{w:4,h:3,sc:1,it:{'0,0':'soco','0,2':'chuoi','1,2':'kem','3,0':'dau'},da:{'3,0':1},gi:{'1,1':1}},b:{w:4,h:2,sc:1,it:{'0,0':'trung','3,1':'pho'}}},side:{m:'mi',n:'keo',c:'cookie'}}];
 // thẻ giới thiệu: tên, một câu luật, nút mẫu; dm = bánh mẫu và các nước diễn [mép, số ô]; nước bị chặn hiện dấu nhân
 const OBS={
 gion:{n:'Bánh giòn',t:'Chỗ giòn không nhấc lên được. Hãy gấp phần mềm đè lên nó.',c:{w:4,h:1,gi:{'3,0':1}},dm:[['R',1],['L',2]]},
