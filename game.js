@@ -315,14 +315,14 @@ async function win() {
   $('.snap').classList.add('go'); $('.flash').classList.add('go');
   await wait(1700); if (G !== S) return;
   const L = S.L, list = S.items.filter(i => !i.lock).map(i => [i.id, i.g, i.x, i.y]);
-  const v = el(`<div class="veil"><div class="rays"></div>${pills(save.coins - 10, save.hearts - h)}<div class="card"><div class="rib">Completed</div><div class="pic">${SCENE.photo(L, list)}</div>
+  const v = el(`<div class="veil"><div class="rays"></div>${pills(save.coins - 10, save.hearts - h)}<div class="card"><div class="rib">All Packed!</div><div class="pic">${SCENE.photo(L, list)}</div>
     <div class="pay"><div>${[1, 2, 3].map(k => `<span class="h ${k > h ? 'off' : ''}" style="animation-delay:${.2 + k * .15}s">${ART.heart()}</span>`).join('')}</div><div>${ART.coin}10</div></div><p>${L.say[0]}</p><p>${L.say[1]}</p></div><button class="btn" id="next">Next</button></div>`, phone);
   setTimeout(() => { const p = v.querySelectorAll('.pill span'); if (p[1]) { p[0].textContent = save.coins; p[1].textContent = save.hearts; } }, 900);
   $('#next', v).onclick = () => { sfx.tap(); const end = CHAPTERS.findIndex(c => c.lv[3] === n); end >= 0 ? go(() => home(end)) : n >= LEVELS.length ? go(() => home()) : go(() => play(n + 1)); };
 }
 function lose() {
   G.on = false; hideHint(); D = null; clearAim(); sfx.lose(); const n = G.n;
-  const v = el(`<div class="veil"><div class="card"><div class="rib">Time's up!</div><div class="menu"><p class="note">So close! Give it another try.</p><button class="btn sub" id="again">Try again</button><button class="btn sub" id="tohome">Home</button></div></div></div>`, phone);
+  const v = el(`<div class="veil"><div class="card"><div class="rib">Out of time!</div><div class="menu"><p class="note">Almost there! One more go?</p><button class="btn sub" id="again">Try again</button><button class="btn sub" id="tohome">Home</button></div></div></div>`, phone);
   $('#again', v).onclick = () => go(() => play(n)); $('#tohome', v).onclick = () => go(() => home());
 }
 
@@ -405,15 +405,15 @@ function pause() {
 }
 
 /* ---------- cửa hàng: chỉ để xem, không bán thật ---------- */
-const PACKS = [['Tiny Pack', 1, 300, '0.99'], ['Happy Pack', 3, 500, '1.99', 'HOT'], ['Sweet Pack', 4, 1000, '2.99'], ['Dreamy Pack', 8, 2000, '4.99', 'Save 40%'], ['Treasure Pack', 10, 3000, '6.99', 'Best Value']];
+const PACKS = [['Mini Bundle', 1, 300, '0.99'], ['Cheery Bundle', 3, 500, '1.99', 'Popular'], ['Sugar Bundle', 4, 1000, '2.99'], ['Starry Bundle', 8, 2000, '4.99', '40% off'], ['Royal Bundle', 10, 3000, '6.99', 'Top deal']];
 function shop() {
   if (G && !G.on || going || $('.veil') || $('#shop')) return; freeze(); sfx.tap();
   const buy = p => `<button class="buy">$${p}</button>`;
-  const v = el(`<div id="shop"><div class="awn"></div>${pills(save.coins, save.hearts)}<div class="roll"><h3>Package</h3>
-    <div class="row big"><div class="ic">${ART.ads}</div><div><b>Ad-Free 3 days</b><p>${ART.coin}500</p></div>${buy('2.99')}</div>
-    <div class="row big b2"><div class="ic">${ART.ads}</div><div><b>Deluxe Pack</b><p>Ad-Free forever</p><p>${ART.bulb}x2 ${ART.coin}600</p></div>${buy('4.99')}</div>
+  const v = el(`<div id="shop"><div class="awn"></div>${pills(save.coins, save.hearts)}<div class="roll"><h3>Bundles</h3>
+    <div class="row big"><div class="ic">${ART.ads}</div><div><b>No Ads, 3 days</b><p>${ART.coin}500</p></div>${buy('2.99')}</div>
+    <div class="row big b2"><div class="ic">${ART.ads}</div><div><b>Premium Set</b><p>No ads for good</p><p>${ART.bulb}x2 ${ART.coin}600</p></div>${buy('4.99')}</div>
     ${PACKS.map(([n, h, c, p, t]) => `<div class="row">${t ? `<em>${t}</em>` : ''}<div class="ic">${ART.coins(Math.min(10, 2 + c / 400 | 0))}</div><div><b>${n}</b><p>${ART.bulb}x${h} ${ART.coin}${c}</p></div>${buy(p)}</div>`).join('')}
-    <h3>Items</h3><div class="trio">${[[800, '0.99', 4], [2000, '1.99', 7], [5500, '4.99', 10]].map(([c, p, k]) => `<div>${ART.coins(k)}<b>${c}</b>${buy(p)}</div>`).join('')}</div></div>
+    <h3>Coins</h3><div class="trio">${[[800, '0.99', 4], [2000, '1.99', 7], [5500, '4.99', 10]].map(([c, p, k]) => `<div>${ART.coins(k)}<b>${c}</b>${buy(p)}</div>`).join('')}</div></div>
     ${G ? '<button class="close" aria-label="Close">X</button>' : ''}</div>`, phone);
   if (!G) { v.style.bottom = '80px'; navOn('shop'); }
   v.onclick = ev => { if (ev.target.closest('.buy')) { sfx.tap(); toast('Demo only'); } else if (ev.target.closest('.close')) { sfx.tap(); v.remove(); unfreeze(); } };
@@ -427,7 +427,7 @@ function daily() {
   if ($('.veil')) return; sfx.tap(); const v = el('<div class="veil"><div class="dly"></div></div>', phone); let timer;
   const draw = () => {
     const k = gift(), row = (n, i) => `<div class="st ${k > i ? 'ok' : k < i ? 'dim' : ''}"><i>${k > i ? '✓' : ''}</i>${ART.bulb}<b>x${n}</b>${k === i ? `<button class="buy" data-g="${n}">Free ▶</button>` : k < i ? '<span class="buy dimb">Free ▶</span>' : ''}</div>`;
-    $('.dly', v).innerHTML = `${[34, 100, 176, 242].map(x => `<u style="left:${x}px"></u>`).join('')}<button class="close" aria-label="Close">X</button><h3>Daily Rewards</h3><div class="d1">${ART.bulb}<b>x1</b>${k ? '<span class="cd2"></span>' : '<button class="buy" data-g="1">Free</button>'}</div><div class="d2">${row(2, 1)}${row(4, 2)}</div>`; clock();
+    $('.dly', v).innerHTML = `${[34, 100, 176, 242].map(x => `<u style="left:${x}px"></u>`).join('')}<button class="close" aria-label="Close">X</button><h3>Gift of the Day</h3><div class="d1">${ART.bulb}<b>x1</b>${k ? '<span class="cd2"></span>' : '<button class="buy" data-g="1">Free</button>'}</div><div class="d2">${row(2, 1)}${row(4, 2)}</div>`; clock();
   };
   const clock = () => { const c = $('.cd2', v); if (!c) return; const n = new Date(), e = new Date(n); e.setHours(24, 0, 0, 0); const s = (e - n) / 1000 | 0; c.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':'); };
   draw(); timer = setInterval(clock, 1000);
@@ -452,7 +452,7 @@ async function home(from) {
     const C = CHAPTERS[ch], built = next <= LEVELS.length, done = land ? 3 : C.lv.filter(n => save.stars[n]).length, k = Math.min(1, (H - 200) / 606);
     phone.innerHTML = `<div class="fill" id="home"><svg class="bg" viewBox="0 0 390 900" preserveAspectRatio="xMidYMax slice"><rect width="390" height="900" fill="#80493a"/>${ART.rep(8, i => ART.l(`M0 ${i * 74 + 60}H390`, '#6b392f', 3))}<path d="M210 90L390 90V320Z" fill="#fff" opacity=".08"/><g transform="translate(0 660)"><rect width="390" height="260" fill="#f0bfb8"/><g transform="rotate(-24)">${ART.rep(9, i => `<rect x="${i * 92 - 180}" y="-60" width="46" height="560" fill="#c9484f" opacity=".45"/><rect x="-180" y="${i * 92 - 60}" width="800" height="46" fill="#c9484f" opacity=".45"/>`)}</g><rect y="-6" width="390" height="16" fill="#5a2a26" opacity=".3"/></g></svg>
       <div class="shelf"></div><button id="gear" aria-label="Setting">${icon.gear}</button>${pills(save.coins - (land ? 100 : 0), save.hearts)}
-      <div id="desk" style="top:${86 + Math.max(0, H - 848) * .4}px;transform:scale(${k})"><button id="cal" class="${next > 12 ? '' : 'lk'}" aria-label="Daily rewards">${ART.cal}${next > 12 ? `<u ${gift() ? 'hidden' : ''}>!</u>` : '<b>LV.13</b>'}</button>
+      <div id="desk" style="top:${86 + Math.max(0, H - 848) * .4}px;transform:scale(${k})"><button id="cal" class="${next > 12 ? '' : 'lk'}" aria-label="Gift of the day">${ART.cal}${next > 12 ? `<u ${gift() ? 'hidden' : ''}>!</u>` : '<b>LV.13</b>'}</button>
         <div class="cover"></div><i class="mk m1"></i><i class="mk m2"></i><i class="mk m3"></i><div class="pg p3"></div><div class="pg p2"></div><div class="pg left"></div>
         <div class="pg main"><div class="pageno">${ch + 1}/30</div><h2>Chapter ${ch + 1}</h2><h1>${C.name}</h1>
           <div class="prog"><i style="width:${done * 25}%"></i>${ART.chest}</div>
@@ -461,11 +461,11 @@ async function home(from) {
         <button class="arr" style="top:380px" id="prev" ${ch ? '' : 'disabled'} aria-label="Previous chapter">‹</button><button class="arr" style="top:424px" id="nextc" ${ch < CHAPTERS.length - 1 ? '' : 'disabled'} aria-label="Next chapter">›</button>
         ${land ? '' : `<button class="btn" id="go">Level ${Math.min(next, max)}</button><button id="noads" aria-label="Remove ads">${ART.ads}</button>`}</div>
       <div id="nav"><button data-t="shop">${ART.house}<span>SHOP</span></button><button data-t="home" class="on">${ART.openBook}<span>HOME</span></button><button data-t="lock">${ART.stump}<span>LV.25</span></button></div></div>`;
-    $('#gear').onclick = pause; $('#cal').onclick = () => next > 12 ? daily() : toast('Unlock at Level 13');
+    $('#gear').onclick = pause; $('#cal').onclick = () => next > 12 ? daily() : toast('Opens at Level 13');
     if (!land) { $('#go').onclick = () => { sfx.tap(); built ? go(() => play(next)) : toast('Coming soon'); }; $('#noads').onclick = shop; }
     phone.querySelectorAll('.cd').forEach(b => b.onclick = () => { sfx.tap(); go(() => play(+b.dataset.n)); });
     $('#prev').onclick = () => { if (ch) { ch--; sfx.tap(); draw(); } }; $('#nextc').onclick = () => { if (ch < CHAPTERS.length - 1) { ch++; sfx.tap(); draw(); } };
-    $('#nav').onclick = ev => { const t = ev.target.closest('button')?.dataset.t; if (t === 'shop') shop(); else if (t === 'home') { sfx.tap(); $('#shop')?.remove(); navOn('home'); } else if (t) toast('Unlock at Level 25'); };
+    $('#nav').onclick = ev => { const t = ev.target.closest('button')?.dataset.t; if (t === 'shop') shop(); else if (t === 'home') { sfx.tap(); $('#shop')?.remove(); navOn('home'); } else if (t) toast('Opens at Level 25'); };
   };
   if (reward) { // đủ 4 level: ảnh rơi vào sổ, mở rương +100 xu rồi lật sang chapter mới
     save.chests = from + 1; save.coins += 100; store(); draw(true);
@@ -489,7 +489,7 @@ fit(); addEventListener('resize', fit);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G?.on && !G.paused && !going) pause(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 (async () => { // màn loading
-  phone.innerHTML = `<div class="fill" id="load">${SCENE.bg(LEVELS[0].bg)}<h1>Packing Puzzle</h1><div class="art">${SCENE.photo(LEVELS[0], LEVELS[0].win)}</div><div class="ldb"><i></i></div><p>Loading...</p></div>`;
+  phone.innerHTML = `<div class="fill" id="load">${SCENE.bg(LEVELS[0].bg)}<h1>Pack the Box</h1><div class="art">${SCENE.photo(LEVELS[0], LEVELS[0].win)}</div><div class="ldb"><i></i></div><p>Loading...</p></div>`;
   await wait(1700); if (G || $('#home')) return; go(() => save.lv === 1 ? play(1) : home());
 })();
 window.__t = { get G() { return G; }, play, home, save }; // dùng cho kiểm thử tự động

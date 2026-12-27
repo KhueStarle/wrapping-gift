@@ -18,7 +18,7 @@ const LEVELS = [
     grids: [{ x: 0, y: 0, w: 4, h: 2 }],
     items: [['shirt', 0, 0], ['jeans', 2, 0], ['cam', 0, 2], ['dryer', 2, 2]],
     rules: [['shirt', 'jeans', ['shirtjeans']]],
-    tip: 'Drag the shirt',
+    tip: 'Slide the shirt over',
     win: [['shirtjeans', 0, 0, 0], ['dryer', 0, 2, 0], ['cam', 0, 2, 1]], props: ['passport', 'glasses', 'pouchC', 'perfume'] },
   { name: 'Dream Holiday', bg: 'cloth', box: 'blue', cell: 56, pit: 69, y: 158, ty: 387, cols: 5,
     say: ['Lovely looks for a lovely journey!', '#HolidayLooks #SweetOutfits #FoldAndPack #DreamTrip'],
