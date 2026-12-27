@@ -1,60 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Gấp Khéo Gói Gọn</title>
-<meta name="description" content="Puzzle chơi thử: gấp bánh crepe cho các nhân chạm nhau thành vị khách gọi, rồi xếp vừa khít hộp. 13 level.">
-<style>
-@font-face{font-family:Braah;src:url(BraahOne-Regular.ttf);font-display:swap}
-/* vùng an toàn: --it/--ib do máy báo; nếu máy không báo vẫn chừa sẵn chỗ tai thỏ, camera trước. --ad: banner quảng cáo */
-:root{--it:env(safe-area-inset-top,0px);--ib:env(safe-area-inset-bottom,0px);--ad:60px;--st:max(var(--it),44px);--sb:calc(var(--ad) + var(--ib))}
-@media(max-height:740px){:root{--ad:50px;--st:max(var(--it),32px)}}@media(min-width:600px){:root{--st:var(--it)}}
-#sft,#sfb{position:absolute;visibility:hidden;width:1px;height:var(--st)}#sfb{height:var(--sb)}
-.ad{position:absolute;left:0;right:0;bottom:0;height:var(--sb);padding-bottom:var(--ib);background:#fff6ea;border-top:2px solid #f0cfb0;display:grid;place-items:center;font-size:15px;color:#b98a6c;pointer-events:none}
-.lb{position:absolute;z-index:2;left:0;right:0;text-align:center;font-size:26px;line-height:1.2;color:#e8456f;-webkit-text-stroke:7px #fff;paint-order:stroke fill;white-space:nowrap;pointer-events:none;opacity:0}.lb.on{opacity:1;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}.lb.bad{color:#c9691d}.lb.big{font-size:38px;line-height:1}.sm .lb{font-size:23px}.sm .lb.big{font-size:34px}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#f3b9c8;overscroll-behavior:none}
-body{font-family:Braah,"Baloo 2",system-ui,sans-serif;color:#6b3546;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
-#g{position:relative;width:100%;height:100%;height:100dvh;max-width:460px;overflow:hidden;background:linear-gradient(#ffe3ea,#ffd0da 45%,#f9c0a8);touch-action:none}
-@media(min-width:600px){#g{height:min(calc(100dvh - 26px),860px);border-radius:34px;box-shadow:0 0 0 9px #fff,0 18px 50px #a0445a66}}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-.top{position:absolute;z-index:4;left:10px;right:10px;top:calc(var(--st) + 9px);height:42px;display:flex;align-items:center;gap:6px}
-.rb{flex:none;width:40px;height:40px;border-radius:14px;background:#fff;border:3px solid #ffb3c5;box-shadow:0 4px 0 #ef9db2;display:grid;place-items:center;transition:opacity .2s}.rb svg{width:22px;height:22px}
-.sd{flex:1;display:flex}.sd.r{justify-content:flex-end}.ct{display:flex;align-items:center;gap:7px;height:40px;min-width:86px;padding:0 15px 0 9px;background:#fffaf2;border:3px solid #ffb3c5;border-radius:20px;box-shadow:0 4px 0 #ef9db2}.ct svg{width:36px;height:29px}.ct b{font-weight:400;font-size:25px;line-height:1;padding-top:3px}.ct.hop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
-.ls{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:2px}
-.lv{background:#ff7fa0;color:#fff;border:3px solid #fff;border-radius:21px;padding:4px 14px 3px;font-size:18px;line-height:1.25;box-shadow:0 4px 0 #d65478;text-shadow:0 2px 0 #c94a6c;white-space:nowrap}
-.lv:after{content:"";display:inline-block;margin:0 0 3px 7px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
-.ar{width:28px;height:42px;display:grid;place-items:center}.ar svg{width:22px;height:22px}.ar:disabled{opacity:.25}
-.dd{position:absolute;top:47px;left:50%;width:196px;margin-left:-98px;max-height:290px;overflow-y:auto;touch-action:pan-y;background:#fffaf2;border:4px solid #ff9db5;border-radius:22px;padding:6px;box-shadow:0 10px 26px #a0445a55;transform-origin:50% 0;transform:scaleY(0);opacity:0;transition:transform .18s,opacity .15s;pointer-events:none}
-.dd.on{transform:none;opacity:1;pointer-events:auto}.dd button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:2px 10px 0;border-radius:15px;font-size:17px}.dd button.on{background:#ffdbe4;color:#e8456f}.dd span{display:flex;margin-left:auto}.dd img{height:26px;max-width:34px;object-fit:contain;margin-left:7px}.dd svg{width:27px;height:27px;margin-left:-5px}
-.cu{position:absolute;left:0;right:0;top:calc(var(--st) + 56px);height:92px;display:flex;justify-content:center;gap:12px;pointer-events:none}
-.k{display:flex;align-items:flex-end}.kh{width:94px;height:92px;flex:none}.kh svg{width:100%;height:100%;display:block;transform-origin:50% 100%;animation:br 2.4s ease-in-out infinite}.kh.hop svg{animation:hop .5s 3}
-.n2 .kh{width:84px;height:82px}.many .kh{width:72px;height:71px}.many{gap:6px}.q{display:flex;align-items:flex-end;margin-right:auto}.many{padding:0 9px}.q~.k:last-child{margin-right:auto}.w{display:flex;flex-direction:column;align-items:center}.w+.w{margin-left:-24px}.q .kh{width:50px;height:49px;filter:brightness(.8) saturate(.7)}.q .od{padding:3px;margin:0 0 -3px;border-radius:12px;position:relative;z-index:1;box-shadow:0 2px 0 #eeb0a8}.q .o{width:31px;height:31px;border-radius:9px}.q .o img{width:27px;height:27px}.q .o i{width:16px;height:16px;right:-5px;bottom:-4px}
-@keyframes br{50%{transform:scale(1.02,.97)}}@keyframes hop{50%{transform:translateY(-10px) scale(.97,1.04)}}
-.od{align-self:center;display:flex;gap:6px;background:#fffaf2;border-radius:19px;padding:6px;box-shadow:0 4px 0 #eeb0a8;margin-left:-4px}
-.o{position:relative;width:54px;height:54px;border-radius:14px;background:#ffeef1;display:grid;place-items:center;transition:background .3s}.o img{width:46px;height:46px;object-fit:contain}
-.o i{position:absolute;right:-6px;bottom:-5px;width:23px;height:23px;border-radius:50%;background:#54c46b;border:2px solid #fff;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.8,.5,1)}.o i svg{display:block;width:100%;height:100%}
-.o.ok{background:#dff6dc}.o.ok i{transform:scale(1)}
-.bst{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 10px);padding:0 8px;display:flex;justify-content:space-evenly;pointer-events:none}.bst i{width:64px;height:64px;border-radius:20px;border:3px dashed #e8b797;background:#fff3;display:grid;place-items:center}.bst svg{width:27px;height:27px}
-.tip{position:absolute;z-index:2;left:50%;transform:translateX(-50%);background:#6b3546;color:#fff;font-size:18px;line-height:1.25;border-radius:16px;padding:7px 18px 6px;pointer-events:none;white-space:nowrap;transition:opacity .2s;opacity:0}.tip.on{opacity:1}.tip.act{padding-right:7px;display:flex;align-items:center;gap:12px}.tip.act.on{pointer-events:auto}.tip button{background:#61c96f;color:#fff;border:2px solid #fff;border-radius:13px;padding:5px 13px 3px;font-size:17px;line-height:1.2}
-.sm .cu{top:calc(var(--st) + 52px);height:74px}.sm .kh{width:72px;height:71px}.sm .many .kh{width:62px;height:61px}.sm .many .q .kh{width:43px;height:42px}.sm .q .o{width:27px;height:27px}.sm .q .o img{width:24px;height:24px}.sm .tip{font-size:16px;padding:5px 14px 4px}.sm .bst{bottom:calc(var(--sb) + 7px)}.sm .bst i{width:54px;height:54px;border-radius:17px}
-@media(max-width:380px){.top{left:8px;right:8px;gap:4px}.rb{width:38px}.ar{width:23px}.lv{font-size:16px;padding:5px 10px 4px}}
-.rb:active,.lv:active,.go:active{transform:translateY(3px)}
-.win{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:#6b354699}.win.on{display:grid}
-.card{width:300px;max-width:86%;background:#fffaf2;border:6px solid #ff9db5;border-radius:32px;padding:16px 18px 24px;text-align:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{from{transform:scale(.3);opacity:0}}
-.card h1{font-weight:400;font-size:34px;color:#ff5f88;line-height:1.2;margin-bottom:14px}#wc{display:flex;justify-content:center}#wc svg{width:130px;height:128px;min-width:0;flex:0 1 130px}
-.al{background:#ffb52e!important;box-shadow:0 5px 0 #d98a0c!important}#ps{z-index:5}#ps .card button{display:block;width:100%;margin-top:12px}#ps h1{margin-bottom:6px}#ps .card .sw{display:flex;align-items:center;justify-content:space-between;font-size:21px;padding:10px 12px 8px 18px;background:#ffeef1;border-radius:20px}.sw i{flex:none;margin-top:-2px;width:58px;height:32px;border-radius:16px;background:#d9c3c8;position:relative;transition:background .2s}.sw i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}.sw[aria-checked=true] i{background:#61c96f}.sw[aria-checked=true] i:after{left:30px}
-.go{background:#61c96f;color:#fff;font-size:21px;border:3px solid #fff;border-radius:20px;padding:9px 32px 7px;box-shadow:0 5px 0 #3f9f50}
-.card canvas{width:240px;height:150px;display:block;margin:0 auto 4px;position:static}.card .nw{display:inline-block;background:#ffb52e;color:#fff;border-radius:12px;font-size:15px;padding:3px 14px 1px;margin-bottom:4px}.card p{font-size:18px;line-height:1.35;margin-bottom:16px;text-wrap:balance}#ob h1{margin-bottom:6px;font-size:30px}
-</style></head><body>
-<div id="g"><canvas id="c"></canvas>
-<div class="top"><div class="sd"><div class="ct" id="ct" role="img" aria-label="Số khách còn lại"><svg viewBox="0 0 34 28" fill="#fff" stroke="#6b3546" stroke-width="2.6" stroke-linejoin="round"><path d="M17 25c0-7 3-10 7.500-10S32 18 32 25z"/><circle cx="24.500" cy="9" r="5"/><path d="M2 26c0-8 4-11 10-11s10 3 10 11z"/><circle cx="12" cy="8.500" r="6.500"/></svg><b id="cn"></b></div></div><div class="ls"><button class="ar" id="pv" aria-label="Level trước"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6c91" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button class="lv" id="lv" aria-haspopup="true"></button><button class="ar" id="nx" aria-label="Level sau"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6c91" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button><div class="dd" id="dd"></div></div>
-<div class="sd r"><button class="rb" id="pa" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" fill="#ff6c91"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button></div></div>
-<div class="cu" id="cu"></div>
-<div class="tip" id="tip"></div><div class="lb" id="lb"></div><i id="sft"></i><i id="sfb"></i><div class="ad" aria-hidden="true">Banner Ads</div>
-<div class="bst" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="#d99a7c" stroke-width="2.6" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#f3c5a8"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="#d99a7c" stroke-width="2.6" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#f3c5a8"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="#d99a7c" stroke-width="2.6" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#f3c5a8"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="#d99a7c" stroke-width="2.6" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#f3c5a8"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></div>
-<div class="win" id="win"><div class="card"><div id="wc"></div><h1>Vừa khít!</h1><button class="go" id="ag"></button></div></div>
-<div class="win" id="ps"><div class="card"><h1>Tạm dừng</h1><button class="sw" id="snd" role="switch" aria-checked="true">Âm thanh<i></i></button><button class="go al" id="re">Chơi lại</button><button class="go" id="pc">Chơi tiếp</button></div></div>
-<div class="win" id="ob"><div class="card"><div class="nw">Mới</div><h1 id="ot"></h1><canvas id="oc" width="480" height="300"></canvas><p id="od"></p><button class="go" id="og">Chơi thôi</button></div></div>
-</div><script src="art.js"></script><script src="game.js"></script></body></html>
+<title>Xếp đồ vào hộp</title>
+<meta name="description" content="Puzzle chơi thử: ghép, nấu, cắt món đồ rồi xếp kín hộp trong 3 phút. 21 level.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts.css?v=2"><link rel="stylesheet" href="style.css?v=2">
+</head><body>
+<svg id="defs" width="0" height="0" aria-hidden="true"><defs></defs></svg>
+<main id="phone"></main>
+<script src="art.js?v=2"></script><script src="art2.js?v=2"></script><script src="levels.js?v=2"></script><script src="scene.js?v=2"></script><script src="game.js?v=2"></script>
+</body></html>

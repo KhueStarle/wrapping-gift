@@ -1,46 +1,248 @@
-// Hình tự vẽ cho bản thử, 100 đơn vị = 1 ô.
-const K='#6b3546',A=`stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
-const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-10" r="3.6" fill="${K}"/><circle cx="10" r="3.6" fill="${K}"/><path d="M-4 4q4 5 8 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="-18" cy="6" r="4.5" fill="#ff8fa3" opacity=".8"/><circle cx="18" cy="6" r="4.5" fill="#ff8fa3" opacity=".8"/></g>`;
-const berry=(t,f=1)=>`<g transform="${t}"><path d="M50 90C28 78 14 57 19 41c4-14 21-16 31-10 10-6 27-4 31 10 5 16-9 37-31 49z" fill="#ff5d73" ${A}/><path d="M27 45c2-6 7-8 12-8" fill="none" stroke="#ff9dab" stroke-width="5" stroke-linecap="round"/><path d="M50 33c-8 6-18 4-22-4 8-4 14-4 18-2l2-12h6v12c6-3 12-2 18 2-4 8-14 10-22 4z" fill="#6cc46a" ${A}/><g fill="#ffe08a"><circle cx="36" cy="72" r="2.5"/><circle cx="64" cy="72" r="2.5"/><circle cx="50" cy="80" r="2.5"/><circle cx="68" cy="46" r="2.5"/></g>${f?face(50,56):''}</g>`;
-// kem tươi nhìn từ trên xuống
-const cream=t=>`<g transform="${t}"><path d="M83 66A15 15 0 0 1 64 85A15 15 0 0 1 36 85A15 15 0 0 1 17 66A15 15 0 0 1 17 38A15 15 0 0 1 36 19A15 15 0 0 1 64 19A15 15 0 0 1 83 38A15 15 0 0 1 83 66Z" fill="#fff" ${A}/><path d="M22 40c6-14 24-20 38-13M78 64c-6 12-20 18-34 14" fill="none" stroke="#f3d3dc" stroke-width="5" stroke-linecap="round"/>${face(50,52,1.05)}</g>`;
-// nửa bánh: mép ngoài bo tròn ở bên trái, nếp gấp ở bên phải (x=200)
-const halfP='M200 4H92C40 4 5 42 5 100s35 96 87 96h108z';
-const half=(fill,inn)=>`<path d="${halfP}" fill="${fill}"/>${inn}<path d="M200 4H92C40 4 5 42 5 100s35 96 87 96h108" fill="none" ${A}/>`;
-const spots=(c,l)=>`<g fill="${c}">${l.map(([x,y,a,b])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`).join('')}</g>`;
-const rim='<path d="M200 17H96C52 17 18 50 18 100s34 83 78 83h104" fill="none" stroke="#f6c876" stroke-width="10"/>';
-const IN=half('#ffe7b0',rim+spots('#f8d591',[[60,150,9,7],[170,42,8,6],[176,160,7,6],[70,46,6,5]]));
-const OUT=half('#f4b863',spots('#dd9440',[[70,60,17,12],[130,44,12,9],[56,120,12,16],[120,102,20,14],[98,158,18,11],[168,146,14,10],[172,78,11,13]])+'<path d="M36 78C46 44 72 28 104 26" fill="none" stroke="#ffdc9c" stroke-width="8" stroke-linecap="round"/>');
-const nana=(t,f=1)=>`<g transform="${t}"><path d="M18 26c-2 34 18 58 52 58 12 0 18-6 16-14-30-2-46-20-50-48-2-10-18-8-18 4z" fill="#ffd94f" ${A}/><path d="M20 24l-2-11 13-1 4 9z" fill="#9a6a3c" ${A}/>${f?face(44,56,.85):''}</g>`;
-const choco=(t,f=1)=>`<g transform="${t}"><rect x="17" y="17" width="66" height="66" rx="10" fill="#8a4b2f" ${A}/><path d="M50 20v60M20 50h60" stroke="#6d3620" stroke-width="5"/><path d="M26 40V30q0-4 5-4h9" fill="none" stroke="#b9765a" stroke-width="5" stroke-linecap="round"/>${f?`<g transform="translate(0 0)"><circle cx="50" cy="52" r="21" fill="#a35c3b"/>${face(50,50)}</g>`:''}</g>`;
-const egg=t=>`<g transform="${t}"><path d="M16 50c0-20 16-32 32-28 14-8 38 6 34 24 8 14-4 34-20 32-14 10-34 6-36-8-8-4-12-12-10-20z" fill="#fff" ${A}/><circle cx="49" cy="51" r="19" fill="#ffbe2e"/>${face(49,49,.9)}</g>`;
-const cheese=(t,f=1)=>`<g transform="${t}"><path d="M12 56 72 22c12 4 18 16 18 34v24H12z" fill="#ffc93c" ${A}/><path d="M12 56h78" ${A}/><g fill="#eda21c"><circle cx="24" cy="70" r="5"/><circle cx="66" cy="42" r="6"/></g>${f?face(56,68,.8):''}</g>`;
-const ART={
-inn:[2,2,IN],out:[2,2,OUT],
-dau:[2,2,berry('translate(28 34) scale(1.35)')],kem:[2,2,cream('translate(28 34) scale(1.35)')],
-dauM:[2,2,berry('translate(172 34) scale(-1.35 1.35)')],kemM:[2,2,cream('translate(172 34) scale(-1.35 1.35)')], // bản soi gương, dùng khi vẽ nửa phải
+// Hình vẽ SVG tự vẽ. 1 ô = 100 đơn vị.
+// ART.items[id] = {w, h, d: chuỗi SVG, cells?: hình dạng nếu không phải chữ nhật}
+const ART = (() => {
+  const INK = '#6a3b33';
+  const defs = {};
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const mix = (c, t, k) => '#' + hex(c).map((v, i) => Math.round(v + (hex(t)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  // Mỗi màu nền là một gradient sáng trên, đậm dưới
+  function G(c) {
+    if (c[0] !== '#' || c.length !== 7) return c;
+    const id = 'g' + c.slice(1);
+    defs[id] ??= `<linearGradient id="${id}" x1=".2" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${mix(c, '#ffffff', .28)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, '#7a2f4a', .17)}"/></linearGradient>`;
+    return `url(#${id})`;
+  }
+  const S = (w = 4, c = INK) => ` stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const r = (x, y, w, h, k, c, sw = 4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k}" fill="${G(c)}"${sw ? S(sw) : ''}/>`;
+  const e = (x, y, a, b, c, sw = 4) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${G(c)}"${sw ? S(sw) : ''}/>`;
+  const p = (d, c, sw = 4) => `<path d="${d}" fill="${G(c)}"${sw ? S(sw) : ''}/>`;
+  const l = (d, c = INK, w = 3) => `<path d="${d}" fill="none"${S(w, c)}/>`;
+  const hi = (d, w = 6, o = .7) => `<path d="${d}" fill="none" opacity="${o}"${S(w, '#ffffff')}/>`;
+  const g = (t, s) => `<g transform="${t}">${s}</g>`;
+  const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const tx = (x, y, s, t, c = '#fff', f = 'Fredoka') => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle" font-family="${f},sans-serif">${t}</text>`;
+  const bow = (x, y, k, c) => g(`translate(${x} ${y}) scale(${k})`, p('M0 0C-8-16-30-20-30-4S-12 14 0 0C12 14 30 12 30-4S8-16 0 0Z', c, 3.5) + p('M-3 4L-14 26L-4 22L0 8L6 22L15 25L4 4Z', c, 3.5) + e(0, 0, 6, 6, c, 3.5));
+  const flower = (x, y, k, c, m = '#ffd45e') => g(`translate(${x} ${y}) scale(${k})`, rep(5, i => g(`rotate(${i * 72})`, e(0, -9, 6.5, 8, c, 2))) + e(0, 0, 5, 5, m, 0));
 
-crepe:[2,2,`${berry('translate(112 0) scale(.68)',0)}${berry('translate(124 126) scale(.68)',0)}${berry('translate(134 62) scale(.66)',0)}<path d="M20 12h100c26-8 44 6 46 24 18 8 24 26 14 42 12 14 10 34-2 44 6 20-6 36-22 40-6 20-26 30-46 24H20z" fill="#fff" ${A}/><path d="M9 9h72c52 0 78 40 78 91s-26 91-78 91H9z" fill="#f4b863"/><g fill="#dd9440"><ellipse cx="46" cy="44" rx="16" ry="11"/><ellipse cx="104" cy="50" rx="12" ry="9"/><ellipse cx="38" cy="150" rx="14" ry="12"/><ellipse cx="100" cy="156" rx="17" ry="10"/></g><path d="M9 9h72c52 0 78 40 78 91s-26 91-78 91H9q-6-91 0-182z" fill="none" ${A}/><path d="M22 26q-4 74 0 148" stroke="#ffdc9c" stroke-width="7" fill="none" stroke-linecap="round"/>${face(84,98,1.5)}`],
-chuoi:[1,1,nana('')],soco:[1,1,choco('')],trung:[1,1,egg('')],pho:[1,1,cheese('')],
-daukem:[1,1,cream('translate(3 14) scale(.94 .86)')+`<g transform="translate(27 -5) scale(.46)">${berry('',0)}</g>`],
-chuoisoco:[1,1,nana('translate(-4 6)')+'<path d="M18 36q12-3 14 7" fill="none" stroke="#7a3f26" stroke-width="8" stroke-linecap="round"/>'+choco('translate(48 2) scale(.5)',0)],
-trungpho:[1,1,`<rect x="14" y="14" width="72" height="72" rx="9" transform="rotate(12 50 50)" fill="#ffc93c" ${A}/><g fill="#eda21c"><circle cx="26" cy="20" r="4"/><circle cx="75" cy="78" r="4"/><circle cx="22" cy="76" r="4.5"/></g>`+egg('translate(13 13) scale(.74)')],
-chuoikem:[1,1,cream('translate(3 14) scale(.94 .86)')+nana('translate(26 -4) scale(.44)',0)],
-dausoco:[1,1,choco('translate(0 8)')+`<g transform="translate(28 -6) scale(.44)">${berry('',0)}</g>`],
-cookie:[1,1,`<circle cx="50" cy="50" r="38" fill="#e9b06a" ${A}/><g fill="#7a3f26"><circle cx="34" cy="30" r="6"/><circle cx="66" cy="28" r="5"/><circle cx="76" cy="54" r="6"/><circle cx="28" cy="70" r="6"/><circle cx="58" cy="76" r="5"/></g>${face(50,50)}`],
-cup:[1,1,`<path d="M22 52h56l-8 34H30z" fill="#7fd6c2" ${A}/><path d="M16 50c-4-14 8-20 14-20 2-12 14-16 20-16s18 4 20 16c8 0 18 8 14 20-2 8-66 8-68 0z" fill="#ffc2d6" ${A}/><circle cx="50" cy="13" r="8" fill="#ff5d73" ${A}/>${face(50,42)}`],
-gion:[1,1,`<rect x="3" y="3" width="94" height="94" rx="15" fill="#a8572a"/><rect x="10" y="10" width="80" height="80" rx="11" fill="#c47436"/><path d="M10 34l16 6 8-14 14 8M90 62l-17-4-6 15-15-5M34 90l4-16-13-9M66 10l-3 14 15 8" fill="none" stroke="#7a3a1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g fill="#e6a35c"><circle cx="20" cy="20" r="4"/><circle cx="80" cy="82" r="4"/><circle cx="78" cy="46" r="3"/><circle cx="20" cy="56" r="3"/></g>`],
-que:[2,.5,`<rect x="6" y="9" width="188" height="32" rx="14" fill="#9a5a34" ${A}/><path d="M12 25h176" stroke="#6f3b20" stroke-width="5"/><path d="M20 17h150" stroke="#cf8f62" stroke-width="5" stroke-linecap="round"/><path d="M92 7h16v36H92z" fill="#ff7fa0" stroke="${K}" stroke-width="3"/><path d="M100 25 82 13v24zM100 25l18-12v24z" fill="#ff9db5" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`],
-da:[1,1,`<path d="M50 5c26 0 44 16 44 42 0 15-3 23-7 29-2 5 1 15-7 16-8 0-6-9-12-9s-6 8-14 8-8-9-15-9-7 10-15 9-6-11-9-16C10 69 6 61 6 47 6 21 24 5 50 5z" fill="#ffb02e" fill-opacity=".36" stroke="#c9771a" stroke-width="5" stroke-linejoin="round"/><path d="M17 44c1-15 10-26 25-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="55" cy="15" r="3.5" fill="#fff"/><path d="M84 52c0 10-3 17-8 23" fill="none" stroke="#ffe0a0" stroke-width="6" stroke-linecap="round"/>`],
-mut:[1,1,`<path d="M16 34h68q8 6 8 16v28q0 14-14 14H22Q8 92 8 78V50q0-10 8-16z" fill="#f0435f" ${A}/><path d="M18 48v26" stroke="#ff98a8" stroke-width="7" stroke-linecap="round"/><rect x="14" y="10" width="72" height="24" rx="8" fill="#fff" ${A}/><path d="M28 11v22M44 11v22M60 11v22M75 11v22" stroke="#ff9db5" stroke-width="7"/><ellipse cx="53" cy="66" rx="29" ry="18" fill="#fff4e2"/>${face(53,64)}`],
-mi:[2,1,`<path d="M30 20h140c34 0 34 62 0 62H30C-4 82-4 20 30 20z" fill="#e9a860" ${A}/><path d="M30 30h138" stroke="#f8cf94" stroke-width="7" stroke-linecap="round"/><path d="M34 26l14 22M66 24l14 22M134 24l14 22M164 26l12 20" stroke="#fff0cf" stroke-width="8" stroke-linecap="round"/>${face(104,60,1.1)}`],
-keo:[2,1,`<path d="M52 50 14 22q-6 14 2 26-8 14-2 30zM148 50l38-28q6 14-2 26 8 14 2 30z" fill="#8fd3f4" ${A}/><rect x="44" y="18" width="112" height="66" rx="32" fill="#b78be8" ${A}/><path d="M66 24q-10 26 0 54M136 24q10 26 0 54" fill="none" stroke="#e3cdfb" stroke-width="8" stroke-linecap="round"/>${face(101,52,1.1)}`],
-sua:[1,2,`<path d="M12 62 28 26h44l16 36v118c0 8-5 12-12 12H24c-7 0-12-4-12-12z" fill="#fff" ${A}/><path d="M14 92h72v64H14z" fill="#a9dcf7"/><path d="M12 62 28 26h44l16 36v118c0 8-5 12-12 12H24c-7 0-12-4-12-12zM12 62h76" fill="none" ${A}/><rect x="26" y="10" width="48" height="18" rx="6" fill="#5cb8ea" ${A}/>${face(50,122,1.25)}`]};
-const wrap=(w,h,s)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*200}" height="${h*200}" viewBox="0 0 ${w*100} ${h*100}">${s}</svg>`);
-const IMG={},SRC={};for(const k in ART){SRC[k]=wrap(...ART[k]);(IMG[k]=new Image).src=SRC[k]}
-// khách mèo: 0 chờ, 1 thích, 2 vui
-const HEAD={meo:['#fff','#ff9db5','M16 50 14 10l26 14q20-6 40 0l26-14-2 40c6 46-94 46-88 0z'],
-tho:['#ffe3ec','#8fd3f4','M17 58c0-14 8-22 17-26C24 12 26-6 36-6c11 0 14 16 14 33q10-2 20 0c0-17 3-33 14-33 10 0 12 18 2 38 9 4 17 12 17 26 0 42-86 42-86 0z'],
-gau:['#d9a06c','#7fd6c2','M16 54c0-6 1-11 4-16C6 32 10 10 26 12c7 1 11 5 13 10q21-7 42 0c2-5 6-9 13-10 16-2 20 20 6 26 3 5 4 10 4 16 0 46-88 46-88 0z']};
-// khách: m = 0 chờ, 1 thích, 2 vui; t = meo, tho, gau
-const CAT=(m,t='meo')=>`<svg viewBox="0 -8 120 118"><path d="M28 112c0-24 14-34 32-34s32 10 32 34z" fill="${HEAD[t][1]}" ${A}/><path d="${HEAD[t][2]}" fill="${HEAD[t][0]}" ${A}/>${t=='meo'?`<path d="M80 24l26-14-2 36c-10-2-22-8-24-22z" fill="#ffc37a"/><path d="${HEAD.meo[2]}" fill="none" ${A}/>`:t=='gau'?'<ellipse cx="60" cy="66" rx="20" ry="14" fill="#f6dcc0"/>':''}${m==2?`<path d="M34 54q7-9 14 0M72 54q7-9 14 0" fill="none" ${A}/><path d="M50 62h20c0 17-20 17-20 0z" fill="#ff6c86" ${A}/>`:m==1?`<circle cx="41" cy="52" r="8.5" fill="${K}"/><circle cx="79" cy="52" r="8.5" fill="${K}"/><circle cx="44" cy="49" r="3" fill="#fff"/><circle cx="82" cy="49" r="3" fill="#fff"/><path d="M53 63h14c0 11-14 11-14 0z" fill="#ff6c86" ${A}/>`:`<circle cx="41" cy="53" r="6" fill="${K}"/><circle cx="79" cy="53" r="6" fill="${K}"/><path d="M52 62q4 5 8 0q4 5 8 0" fill="none" ${A}/>`}<circle cx="28" cy="64" r="6" fill="#ffb1c0"/><circle cx="92" cy="64" r="6" fill="#ffb1c0"/></svg>`;
+  const items = {};
+  const add = (id, w, h, d, cells) => { items[id] = { w, h, d, cells }; };
+
+  /* ---------- quần áo ---------- */
+  const pile = (c2, y = 128) => p(`M20 ${y}Q8 ${y + 30} 18 ${y + 56}Q100 ${y + 70} 182 ${y + 56}Q192 ${y + 30} 180 ${y}Z`, c2);
+  function top(c, collar, extra = '') {
+    return p('M30 34Q60 12 78 12Q100 30 122 12Q140 12 170 34Q186 60 184 146Q100 164 16 146Q14 60 30 34Z', c)
+      + l('M40 46Q32 90 36 142M160 46Q168 90 164 142', INK, 2.5) + collar + extra + hi('M54 38Q46 70 48 110', 7, .5);
+  }
+  const henley = p('M74 12Q100 44 126 12Q122 0 100 2Q78 0 74 12Z', '#e9cfc2') + p('M92 32H108V88H92Z', '#fbeee6', 2.5) + e(100, 46, 3.5, 3.5, '#d9a05b', 1.5) + e(100, 62, 3.5, 3.5, '#d9a05b', 1.5) + e(100, 78, 3.5, 3.5, '#d9a05b', 1.5);
+  add('shirt', 2, 2, pile('#f191b3') + top('#fbe6da', henley));
+  const jeansTop = p('M26 24Q100 8 174 22Q190 70 186 146Q100 160 14 144Q12 80 26 24Z', '#4d83c4') + l('M26 44Q100 30 176 42', '#2f5a94', 3) + p('M124 14H146V42H124Z', '#6598d2', 3) + l('M112 58Q144 66 178 58M118 66Q126 108 178 112', '#cfe0f5', 2.5) + l('M34 50Q26 96 28 138', '#2f5a94', 3) + e(134, 28, 5, 5, '#f0c05c', 2) + hi('M48 60Q42 90 44 118', 7, .4);
+  add('jeans', 2, 2, pile('#dcb999') + jeansTop);
+  add('shirtjeans', 2, 2, p('M18 140Q8 170 20 188Q100 200 180 188Q192 170 182 140Z', '#dcb999') + p('M16 122Q8 146 16 164Q100 178 184 164Q192 146 184 122Z', '#4d83c4') + p('M16 106Q8 126 16 142Q100 158 184 142Q192 126 184 106Z', '#f191b3') + g('translate(8 0) scale(.92 .82)', top('#fbe6da', henley)));
+  const dots = rep(26, i => { const x = 34 + (i % 7) * 22 + (i / 7 | 0) % 2 * 11, y = 62 + (i / 7 | 0) * 24; return e(x, y, 4, 4, '#f7ffe6', 0); });
+  const peter = c => p('M100 40Q84 60 58 48Q50 26 76 10Q84 30 100 40Q116 30 124 10Q150 26 142 48Q116 60 100 40Z', c, 3.5);
+  add('dress', 2, 2, pile('#fbdc78') + l('M40 150V188M70 154V192M100 156V194M130 154V192M160 150V188', '#fff3c9', 6) + top('#a8d169', '', dots + peter('#fffaf0') + l('M100 52V150', INK, 2.5) + rep(3, i => e(100, 70 + i * 28, 5, 5, '#fff', 2)) + flower(70, 34, .6, '#ffb03a') + flower(130, 34, .6, '#ffb03a')));
+  add('tee', 2, 2, p('M18 150Q8 176 18 190Q100 200 182 190Q192 176 182 150Z', '#557fb8') + p('M18 134Q8 152 18 168Q100 180 182 168Q192 152 182 134Z', '#ee8f9b') + top('#f8f6f4', p('M74 12Q100 38 126 12Q134 14 134 22Q100 54 66 22Q66 14 74 12Z', '#e8e4e6', 3), bow(100, 92, .8, '#ef6d84')));
+  add('crump', 2, 2, p('M44 24L74 10L100 26L132 8L164 30L190 62L178 96L192 136L172 184L128 178L96 192L58 180L18 186L22 140L8 104L24 76L14 48Z', '#f3f0f2') + p('M70 12L96 44L126 10L134 34L104 58L66 38Z', '#fff', 3) + l('M100 60L96 100L108 140L98 188M24 76L60 92L44 130L22 142M178 96L142 88L130 118L156 150M60 92L78 74M44 130L70 160M130 118L110 126', '#b9adb8', 3.5) + e(100, 84, 4, 4, '#cfc6d0', 2) + e(106, 126, 4, 4, '#cfc6d0', 2));
+  const wshirt = peter('#ffffff') + l('M100 42V150', INK, 2.5) + rep(3, i => e(100, 68 + i * 28, 4.5, 4.5, '#d9d2dc', 2)) + p('M124 74H156V104L140 112L124 104Z', '#f3eff4', 3);
+  add('shirtW', 2, 2, p('M18 132Q10 164 18 184Q100 198 182 184Q190 164 182 132Z', '#e9e4ec') + top('#faf8fb', wshirt));
+  const dressTop = p('M36 14L78 8L100 78L122 8L164 14Q188 26 180 52L166 96Q196 150 188 172Q100 190 12 172Q4 150 34 96L20 52Q12 26 36 14Z', '#a8c3f2') + p('M78 8L100 78L122 8Q100 18 78 8Z', '#7f9fdc', 3) + p('M36 92Q100 104 164 92L168 112Q100 124 32 112Z', '#8dade8', 3) + l('M50 118L42 172M78 122L74 178M108 122L110 180M138 118L146 174M56 26L70 86M144 26L130 86M28 24L40 60M172 24L160 60', '#6d8dcb', 3) + hi('M50 30Q48 56 56 80', 6, .5);
+  add('dressB', 2, 2, dressTop);
+  add('dressStack', 2, 2, p('M16 150Q8 176 18 192Q100 202 182 192Q192 176 184 150Z', '#f3f0f5') + l('M24 174Q100 184 176 174', '#b9adb8', 3) + g('translate(4 -2) scale(.96 .94)', dressTop));
+
+  /* ---------- giày, tất ---------- */
+  const lace = c => l('M-15-30L15-20M15-30L-15-20M-16-14L16-4M16-14L-16-4', c, 6);
+  function sneaker(c, sole = '#fffaf5', opt = {}) { // tâm 0,0, cao ~180
+    return p('M-32-60Q-30-88 0-88Q30-88 32-60Q42 0 40 50Q36 90 0 90Q-36 90-40 50Q-42 0-32-60Z', sole)
+      + p('M-26-58Q-24-80 0-80Q24-80 26-58Q34 0 32 42Q24 60 0 60Q-24 60-32 42Q-34 0-26-58Z', c)
+      + p('M-17-60Q-16-74 0-74Q16-74 17-60L14-36H-14Z', opt.in || '#f3d9cf', 3)
+      + p('M-15-36H15L19 26Q0 36-19 26Z', opt.tongue || '#fffaf5', 3)
+      + (opt.stripe ? l('M-31-14L-22-8M-34 4L-22 10M-35 22L-22 28M31-14L22-8M34 4L22 10M35 22L22 28', opt.stripe, 8) : '')
+      + (opt.nolace ? rep(3, i => e(-12, -22 + i * 16, 2.5, 2.5, INK, 0) + e(12, -22 + i * 16, 2.5, 2.5, INK, 0)) : lace(opt.lace || '#fff') + bow(0, 12, .55, opt.lace || '#ffffff'))
+      + hi('M-20 68Q0 76 20 68', 5, .8);
+  }
+  const vio = '#a58be0', blu = '#8fb8ea';
+  add('shoe', 1, 2, g('translate(50 100)', sneaker(vio)));
+  const boxBase = (c, inn) => r(6, 10, 188, 180, 14, c) + r(22, 26, 156, 130, 6, inn) + l('M8 166H192', mix(c, '#000000', .25), 3) + r(76, 168, 48, 16, 5, '#fff7ee', 2.5);
+  const paper = 'M104 40L128 32L150 42L172 36L168 70L176 100L166 146L134 150L108 144L112 108L104 78Z';
+  add('shoebox1', 2, 2, boxBase(vio, '#6f56ad') + p(paper, '#f0e6f2', 3) + l('M112 60L140 74L128 104L150 128M140 74L166 62', '#c3b2cc', 3) + g('translate(62 92) scale(.86 .74)', sneaker(vio)));
+  add('shoebox2', 2, 2, boxBase(vio, '#6f56ad') + g('translate(62 92) scale(.86 .74)', sneaker(vio)) + g('translate(138 92) scale(.86 .74)', sneaker(vio)));
+  add('sneakB', 2, 2, g('translate(52 100) scale(1.05)', sneaker(blu)) + g('translate(148 100) scale(1.05)', sneaker(blu)));
+  const adi = { stripe: '#3a3340', tongue: '#f3efe9', in: '#c9a58d' };
+  add('sneakW', 2, 2, g('translate(52 100) scale(1.05)', sneaker('#fbf7f2', '#d8b391', { ...adi, nolace: 1 })) + g('translate(148 100) scale(1.05)', sneaker('#fbf7f2', '#d8b391', { ...adi, nolace: 1 })));
+  add('sneakbox', 2, 2, boxBase('#4a83d8', '#2d5aa3') + g('translate(62 92) scale(.86 .74)', sneaker('#fbf7f2', '#d8b391', adi)) + g('translate(138 92) scale(.86 .74)', sneaker('#fbf7f2', '#d8b391', adi)));
+  add('laces', 1, 1, g('translate(50 50)', rep(4, i => g(`rotate(${45 + i * 90})`, l('M0 0C-16-14-18-44 0-44S16-14 0 0', INK, 11) + l('M0 0C-16-14-18-44 0-44S16-14 0 0', '#fff', 6))) + l('M-38 2L-46 14M38 2L46 14', INK, 9) + l('M-38 2L-46 14M38 2L46 14', '#fff', 5) + e(0, 0, 9, 9, '#f3eef2')));
+  const flat = p('M0-88Q30-88 32-50Q36 0 36 44Q30 88 0 88Q-30 88-36 44Q-36 0-32-50Q-30-88 0-88Z', '#f6c9ab') + p('M0-76Q20-76 22-46Q26 0 22 26Q0 44-22 26Q-26 0-22-46Q-20-76 0-76Z', '#ec9f8b', 3) + bow(0, 40, .62, '#fbdcc4') + hi('M-18 66Q0 78 18 66', 5);
+  add('flat', 1, 2, g('translate(50 100)', flat));
+  add('flatbox1', 2, 2, boxBase('#ee7f93', '#b84f68') + g('translate(-68 0)', p(paper, '#f7e6e6', 3) + l('M112 60L140 74L128 104L150 128M140 74L166 62', '#d6b6bb', 3)) + g('translate(138 92) scale(.86 .74)', flat));
+  add('flatbox2', 2, 2, boxBase('#ee7f93', '#b84f68') + g('translate(62 92) scale(.86 .74)', flat) + g('translate(138 92) scale(.86 .74)', flat));
+  const bunny = (x, y, k = 1) => g(`translate(${x} ${y}) scale(${k})`, e(-6, -14, 5, 10, '#fff', 2) + e(6, -14, 5, 10, '#fff', 2) + e(0, 0, 13, 11, '#fff', 2) + e(-5, -1, 1.8, 1.8, INK, 0) + e(5, -1, 1.8, 1.8, INK, 0));
+  const sock = p('M18 8H74L72 96Q74 116 88 136Q100 164 82 182Q62 198 42 180Q18 148 18 112Z', '#8cc3f0') + p('M46 184Q34 172 30 158Q56 160 84 134Q102 164 82 182Q62 198 46 184Z', '#fffaf5', 3) + p('M16 6H76V36H16Z', '#fffaf5', 3.5) + l('M18 16H74M18 27H74', '#5b9bd8', 4) + bunny(48, 66, .9);
+  add('sockL', 1, 2, sock); add('sockR', 1, 2, g('translate(100 0) scale(-1 1)', sock));
+  const pair = (c, s) => r(8, 12, 44, 80, 12, c) + r(48, 12, 44, 80, 12, c) + p('M7 8H52V30H7ZM48 8H93V30H48Z', '#fffaf5', 3) + l('M10 15H50M10 23H50M51 15H90M51 23H90', s, 3) + e(30, 86, 13, 7, '#fffaf5', 2.5) + e(70, 86, 13, 7, '#fffaf5', 2.5) + bunny(70, 52, .8);
+  add('socksB', 1, 1, pair('#8cc3f0', '#5b9bd8')); add('socksR', 1, 1, pair('#dc3f52', '#dc3f52'));
+
+  /* ---------- phụ kiện du lịch ---------- */
+  add('cam', 1, 1, r(8, 14, 84, 78, 20, '#f58fb2') + r(18, 6, 26, 12, 5, '#fff', 3) + r(16, 22, 18, 13, 4, '#fff4d8', 3) + r(62, 22, 18, 11, 4, '#7b5566', 3) + e(52, 60, 25, 25, '#fbd3df') + e(52, 60, 15, 15, '#4a3a48', 3) + e(47, 54, 5, 4, '#ffffff', 0) + hi('M16 48V72', 5));
+  const cord = 'M150 128Q148 100 166 98M172 110Q190 120 182 150T164 178T158 140T178 112M126 186Q150 206 164 176';
+  add('dryer', 2, 2, l(cord, INK, 13) + l(cord, '#f4e5e0', 7) + r(154, 136, 32, 12, 5, '#f191b3', 3) + p('M166 98V82M178 98V82', '#fff', 5) + r(160, 92, 24, 14, 4, '#fff', 3) + p('M104 84H138L134 182Q122 192 110 182Z', '#fdf1ec') + r(110, 104, 14, 40, 6, '#f191b3', 3) + p('M22 12Q100-4 168 14Q192 24 192 50T168 86Q100 100 22 86Z', '#fdf3ef') + p('M158 11Q192 20 192 50T158 88Q170 50 158 11Z', '#f191b3', 3) + p('M22 10H36V88H22Q6 78 6 49T22 10Z', '#f191b3', 3) + e(20, 49, 10, 28, '#54414a', 3) + hi('M52 26Q100 16 146 26', 7), [[0, 0], [1, 0], [1, 1]]);
+  const ging = (x, y, w, h, c) => rep(Math.floor(w / 18), i => i % 2 ? '' : `<rect x="${x + i * 18}" y="${y}" width="18" height="${h}" fill="${c}" opacity=".45"/>`) + rep(Math.floor(h / 18), i => i % 2 ? '' : `<rect x="${x}" y="${y + i * 18}" width="${w}" height="18" fill="${c}" opacity=".45"/>`);
+  const charm = l('M176 60V72', '#d99a3e', 4) + flower(176, 82, .85, '#fff');
+  add('pouchO', 2, 1, r(6, 4, 188, 40, 18, '#f7b2c6') + ging(16, 8, 172, 30, '#fff') + r(6, 26, 188, 70, 22, '#f7b2c6') + r(18, 32, 164, 46, 16, '#d9ab8c', 3.5) + r(22, 40, 156, 38, 12, '#f3dcc4', 0) + l('M74 38V78M126 38V78', '#c48e6d', 4) + l('M14 34Q100 22 186 34', '#e9a83e', 5) + ging(20, 80, 160, 14, '#fff') + charm);
+  add('pouchC', 2, 1, r(6, 6, 188, 88, 26, '#f7b2c6') + ging(16, 12, 172, 78, '#fff') + l('M10 40Q100 30 190 40', '#e9a83e', 6) + l('M10 40Q100 30 190 40', '#fff0c4', 2) + hi('M24 22Q60 14 100 16', 6) + charm);
+  add('makeup', 2, 1, g('rotate(-10 60 60)', r(46, 6, 62, 50, 9, '#f58fb2') + r(54, 13, 46, 34, 4, '#fff', 0) + rep(4, i => r(56 + (i % 2) * 22, 15 + (i > 1 ? 16 : 0), 19, 13, 2, ['#f8c3b0', '#e07a8c', '#c98264', '#f7dca8'][i], 0))) + e(28, 62, 24, 22, '#f07f9c') + e(28, 58, 17, 14, '#fbd3df', 2.5) + e(104, 72, 21, 18, '#f7a3b0') + g('rotate(28 148 30)', r(136, 0, 24, 58, 6, '#5e4038') + r(136, 26, 24, 8, 1, '#e9b94e', 2)) + g('rotate(16 176 64)', r(164, 32, 24, 60, 6, '#f5c7a4') + r(164, 32, 24, 24, 5, '#5e4038', 3)) + g('rotate(-8 80 90)', r(50, 86, 44, 9, 4, '#e9b94e', 2.5) + p('M94 82Q112 84 116 90Q112 96 94 98Z', '#f191b3', 2.5)));
+  add('spray2', 2, 1, r(4, 34, 32, 40, 6, '#fff', 3.5) + r(26, 24, 46, 54, 10, '#efe6fb') + p('M70 22Q84 8 104 8H180Q196 10 196 28V74Q196 92 180 94H104Q84 94 70 80Z', vio) + r(92, 18, 92, 66, 16, '#f2ebff', 3) + g('translate(122 52) rotate(20) scale(.3)', sneaker(vio)) + g('translate(150 54) rotate(20) scale(.3)', sneaker(vio)) + flower(106, 30, .45, '#ffb03a') + hi('M32 34H62', 5));
+  add('pillow', 2, 2, p('M70 188Q8 176 8 96Q12 12 100 12T192 96Q192 176 130 188Q104 194 112 160Q136 130 128 104Q120 84 100 84T72 104Q64 130 88 160Q96 194 70 188Z', '#f07fa8') + l('M38 60Q62 28 100 28M160 62Q172 84 170 108', '#fbc0d4', 9) + l('M30 120Q36 150 58 168M168 128Q160 154 142 170', '#d0557f', 4) + e(100, 178, 12, 9, '#d0557f', 3));
+  const bagShape = 'M48 74Q12 120 12 176Q12 192 30 192H170Q188 192 188 176Q188 120 152 74Z';
+  const bag = full => l('M48 74Q14 66 20 98M152 74Q186 66 180 98', '#8d72cb', 8) + p('M54 62L38 34L58 22L74 10L100 18L126 10L142 22L162 34L146 62Z', '#fbeacb') + p(bagShape, '#fbeacb') + p('M34 102Q12 136 12 176Q12 192 30 192H170Q188 192 188 176Q188 136 166 102Q100 114 34 102Z', full ? '#cdbcf3' : '#bda8ee', 3.5) + (full ? g('translate(68 146) scale(.62 .48)', sneaker(blu)) + g('translate(132 146) scale(.62 .48)', sneaker(blu)) : p('M44 124L96 182H60L32 150ZM112 122L166 182H146L96 128Z', '#e2d6fb', 0)) + l('M20 176Q100 186 180 176', '#8d72cb', 6) + l('M50 66Q100 78 150 66', '#8d72cb', 7) + bow(100, 70, .6, vio);
+  add('bagE', 2, 2, bag(0)); add('bagF', 2, 2, bag(1));
+  add('scarf', 2, 1, l(rep(17, i => `M${14 + i * 10.8} 78V96`), '#e8e0dc', 6) + r(6, 8, 188, 72, 12, '#d8394a') + rep(5, i => r(18 + i * 36, 10, 16, 68, 0, '#fff', 0)) .replace(/fill="[^"]+"/g, 'fill="#fff" opacity=".55"') + rep(2, i => `<rect x="8" y="${22 + i * 30}" width="184" height="14" fill="#fff" opacity=".55"/>`) + r(146, 46, 36, 26, 4, '#f8b9c8', 3) + bow(164, 58, .4, '#d8394a'));
+  add('cosm', 2, 1, r(92, 2, 40, 14, 6, '#fff', 3) + r(98, 14, 44, 44, 10, '#f4a2c8') + r(142, 6, 28, 18, 5, '#8d72cb', 3) + r(134, 22, 46, 62, 12, '#b69ae8') + flower(157, 54, .8, '#fff') + e(24, 62, 22, 18, '#fffaf5') + e(28, 74, 22, 18, '#fffaf5') + r(54, 34, 14, 22, 5, '#fffaf5', 3) + r(48, 52, 26, 42, 9, '#f6c23f') + e(98, 58, 22, 9, '#d68be0', 3) + r(76, 56, 46, 40, 13, '#e79ad8') + flower(99, 78, .7, '#fff'));
+
+  /* ---------- mỹ phẩm ---------- */
+  add('wipes', 2, 2, r(8, 24, 184, 168, 30, '#a88be6') + r(8, 14, 184, 148, 30, '#c4aef2') + r(34, 36, 132, 98, 18, '#f4edff', 3.5) + r(48, 48, 104, 74, 12, '#7f86dd', 3) + tx(100, 82, 24, 'Soft') + tx(100, 106, 24, 'Wipes') + hi('M28 48Q30 28 54 26', 8) + r(84, 128, 32, 12, 6, '#fff', 3));
+  add('mist', 1, 3, r(30, 6, 40, 22, 8, '#fff') + r(24, 24, 52, 50, 10, '#eef2f8') + p('M10 92Q14 68 50 68T90 92V276Q90 292 50 292T10 276Z', '#f2f7fd') + p('M12 190L34 160L52 184L70 156L88 184V276Q88 290 50 290T12 276Z', '#8fc0ee', 0) + p('M12 220L38 196L60 222L88 204V276Q88 290 50 290T12 276Z', '#6ba5df', 0) + p('M50 104Q34 128 50 138Q66 128 50 104Z', '#5b9bd8', 3) + hi('M24 96V170', 7) + l('M24 44H76', '#b8c4d4', 3));
+  add('headband', 2, 1, p('M8 50Q8 22 34 30Q56 8 84 34H116Q144 8 166 30Q192 22 192 50T166 74Q144 96 116 68H84Q56 96 34 74Q8 80 8 50Z', '#fbdcd3') + r(82, 26, 36, 50, 14, '#fbe8e0') + l('M34 40Q54 46 70 42M34 62Q54 56 70 60M166 40Q146 46 130 42M166 62Q146 56 130 60', '#e2a99b', 3.5) + hi('M40 32Q52 26 62 32', 6));
+  add('claw', 1, 2, rep(7, i => l(`M34 ${28 + i * 24}Q74 ${20 + i * 24} 90 ${34 + i * 24}`, INK, 15) + l(`M34 ${28 + i * 24}Q74 ${20 + i * 24} 90 ${34 + i * 24}`, '#b5673c', 8)) + p('M24 12Q54 2 56 30V172Q54 200 26 190Q12 100 24 12Z', '#a4562f') + p('M22 78Q2 72 4 98T20 126Z', '#8a4526') + hi('M36 26V120', 6, .4));
+  add('dropper', 1, 2, r(32, 6, 36, 54, 17, '#fbe3da') + r(14, 54, 72, 42, 10, '#fbeee6') + l('M28 60V90M42 60V90M56 60V90M70 60V90', '#dbb9a9', 3) + r(42, 96, 16, 80, 6, '#fff', 3.5) + r(45, 128, 10, 46, 4, '#f6c23f', 0) + p('M44 176H56L50 194Z', '#f6c23f', 3));
+  add('sbase', 1, 1, r(8, 26, 84, 68, 24, '#f6cf5c') + e(50, 28, 34, 18, '#fbe59a') + e(50, 26, 17, 9, '#b57a24', 3) + r(24, 54, 52, 26, 5, '#fffbe8', 2.5) + tx(50, 72, 15, 'SERUM', '#a8701e') + hi('M18 50V74', 5));
+  const serum = (c, t) => r(36, 4, 28, 40, 13, '#fbe3da') + r(24, 40, 52, 34, 8, '#fbeee6') + p('M22 74H78Q92 88 92 106V176Q92 194 74 194H26Q8 194 8 176V106Q8 88 22 74Z', c) + r(16, 112, 68, 54, 6, '#fffbe8', 3) + tx(50, 134, 15, 'FACE', t) + tx(50, 153, 15, 'SERUM', t) + hi('M20 100Q22 88 30 84', 6);
+  add('serum', 1, 2, serum('#f6cf5c', '#a8701e')); add('serumB', 1, 2, serum('#d98d4b', '#8a4526'));
+  add('scrunch', 1, 1, rep(10, i => g(`translate(50 50) rotate(${i * 36})`, e(0, -30, 14, 17, i % 2 ? '#f8a9c0' : '#fbc6d5', 3.5))) + e(50, 50, 15, 15, '#d96f92', 3.5));
+  add('mask', 2, 2, g('rotate(-3 100 100)', r(16, 14, 168, 172, 8, '#cfe39c') + r(8, 22, 168, 170, 8, '#f8b9c6')) + p('M96 48Q146 48 146 106Q140 164 96 168Q52 164 46 106Q46 48 96 48Z', '#fff', 3) + e(76, 96, 12, 7, '#f8b9c6', 2.5) + e(116, 96, 12, 7, '#f8b9c6', 2.5) + e(96, 138, 14, 7, '#f8b9c6', 2.5) + l('M96 104V120', '#d99aa8', 3) + p('M150 150Q184 140 188 170Q160 184 150 150Z', '#8fc24f', 3));
+  add('palette', 2, 3, r(8, 8, 184, 284, 10, '#f3a6b8') + r(18, 18, 164, 264, 5, '#fbd9de', 2.5) + rep(24, i => r(25 + (i % 4) * 38, 25 + (i / 4 | 0) * 42, 34, 37, 3, ['#b5586a', '#e9a2a8', '#8c3f52', '#f4cbbd', '#c97b7b', '#f7dccb', '#a34a63', '#d98d92'][(i * 5 + (i / 4 | 0) * 3) % 8], 2)) + `<path d="M18 180L120 18H160L18 240Z" fill="#fff" opacity=".28"/>`);
+  add('hbrush', 1, 2, p('M42 112H58L62 184Q50 200 38 184Z', '#f3a6b8') + e(50, 62, 38, 56, '#e98ba4') + e(50, 62, 30, 47, '#4a3a42', 3) + rep(28, i => e(30 + (i % 5) * 10, 32 + (i / 5 | 0) * 12, 2, 2, '#c9b7c0', 0)) + e(50, 178, 4, 4, '#fff', 2));
+  const spray = (c, cap, t) => r(30, 4, 40, 20, 7, cap) + r(22, 20, 56, 42, 9, cap) + p('M10 84Q12 62 34 60H66Q88 62 90 84V178Q90 194 72 194H28Q10 194 10 178Z', c) + r(18, 100, 64, 60, 6, '#fff7fb', 2.5) + tx(50, 126, 17, t[0], mix(c, '#4a2040', .55)) + tx(50, 146, 17, t[1], mix(c, '#4a2040', .55)) + hi('M22 90V96M30 28H42', 6);
+  add('sprA', 1, 2, spray('#a996ea', '#f6efff', ['Glow', 'Mist'])); add('sprB', 1, 2, spray('#f083a6', '#fde3ea', ['Rose', 'Spray']));
+  add('perfume', 1, 2, r(28, 4, 44, 44, 8, '#fbe3ec') + r(38, 46, 24, 16, 2, '#e9b94e', 3) + r(8, 64, 84, 130, 14, '#f7b3cb') + r(18, 110, 64, 74, 8, '#f58fb2', 0) + r(22, 116, 56, 42, 4, '#fff7fb', 2.5) + tx(50, 142, 17, 'BLOOM', '#b84f78') + bow(50, 72, 1.15, '#f58fb2') + hi('M18 84V104', 5));
+  add('tube', 1, 2, p('M8 8H92L82 146H18Z', '#f6fafd') + r(20, 146, 60, 48, 8, '#4f9fdc') + r(36, 28, 28, 26, 3, '#7fbbe8', 0) + tx(50, 80, 15, 'CLEAR', '#3c6d96') + tx(50, 97, 15, 'SKIN', '#3c6d96') + l('M30 112H70M34 122H66', '#a9c9e2', 3) + l('M10 16H90', '#b8cbd9', 3) + l('M34 152V188M50 152V188M66 152V188', '#3a7fb8', 3));
+  add('compactO', 1, 2, e(50, 52, 44, 46, '#3a3036') + e(50, 52, 34, 35, '#d7e6ee', 3) + `<path d="M28 68L62 24H74L36 78Z" fill="#fff" opacity=".7"/>` + e(50, 148, 44, 46, '#3a3036') + e(50, 148, 34, 35, '#f5d4b8', 3) + r(36, 94, 28, 12, 4, '#5a4a52', 3));
+  add('puff', 1, 1, e(50, 50, 42, 40, '#fbe3cf') + p('M9 44Q50 54 91 44L90 62Q50 72 10 62Z', '#3a3036', 3));
+  add('compactC', 1, 1, e(50, 50, 45, 45, '#3f353b') + l(rep(6, i => `M${18 + i * 3} ${26 + i * 11}Q50 ${46 + i * 11} ${82 - i * 3} ${26 + i * 11}`), '#6d5d66', 3.5) + hi('M20 34Q28 18 46 14', 5, .5));
+  add('found', 1, 2, r(24, 4, 52, 76, 6, '#3a3036') + r(8, 78, 84, 116, 14, '#fdeadb') + r(18, 92, 64, 92, 7, '#eeb184', 0) + tx(50, 142, 17, 'NUDE', '#7a4a34') + hi('M34 14V60', 6, .4) + hi('M16 96V150', 5));
+  const brush = (c, b, x = 50, k = 1) => g(`translate(${x} 0) scale(${k} 1)`, r(-10, 90, 20, 104, 9, c) + r(-13, 72, 26, 24, 3, '#e8c9b0', 3) + p('M-14 74Q-34 30 0 6Q34 30 14 74Z', b));
+  add('brush1', 1, 2, brush('#f58fb2', '#b88a94', 50, 1.2)); add('brush2', 1, 2, brush('#a58be0', '#b79ad0', 30, .8) + brush('#a58be0', '#b79ad0', 70, .8));
+  add('brush3', 2, 1, g('rotate(90 100 100) translate(0 0)', g('translate(0 0)', brush('#d14f74', '#e9cf9a', 28, .85) + brush('#d14f74', '#e9cf9a', 72, .85)).replace('translate(0 0)', 'translate(0 0) scale(1 1)')) );
+  items.brush3.d = g('translate(0 100) rotate(-90)', brush('#d14f74', '#e9cf9a', 27, .8) + brush('#d14f74', '#e9cf9a', 73, .8));
+
+  /* ---------- đồ công nghệ ---------- */
+  const phones = p('M24 118Q14 14 100 12T176 118L156 122Q160 38 100 36T44 122Z', '#fbe6dc') + r(10, 92, 74, 96, 34, '#f8ddd2') + r(116, 92, 74, 96, 34, '#f8ddd2') + e(48, 140, 24, 34, '#fbeee8', 3) + e(152, 140, 24, 34, '#fbeee8', 3) + hi('M44 52Q62 26 96 24', 7);
+  add('headph', 2, 2, phones);
+  add('hcaseO', 2, 2, p('M20 70Q14 10 60 8H140Q186 10 180 70Z', '#b9bfe4') + hi('M40 40Q44 22 70 20', 7) + r(82, 2, 36, 16, 6, '#54485c', 3) + p('M10 110Q10 64 50 64H150Q190 64 190 110V140Q186 192 130 192H70Q14 192 10 140Z', '#7b7383') + p('M26 112Q26 80 56 80H144Q174 80 174 112V136Q170 176 126 176H74Q30 176 26 136Z', '#4f4657', 3) + e(66, 130, 28, 32, '#6b6175', 3) + e(134, 130, 28, 32, '#6b6175', 3) + r(76, 88, 48, 16, 8, '#6b6175', 3));
+  add('hcaseF', 2, 2, p('M8 100Q8 10 70 8H130Q192 10 192 100T130 192H70Q8 190 8 100Z', '#7b7383') + p('M22 100Q22 24 74 22H126Q178 24 178 100T126 178H74Q22 176 22 100Z', '#a9aed6', 3) + g('translate(28 26) scale(.72)', phones) + `<path d="M28 110Q28 30 80 28L60 172Q30 160 28 110Z" fill="#fff" opacity=".3"/>` + r(82, 184, 36, 12, 5, '#54485c', 3));
+  const shades = p('M8 26Q48 16 90 28H110Q152 16 192 26L188 44Q184 84 146 84Q114 82 108 48H92Q86 82 54 84Q16 84 12 44Z', '#3a3036') + p('M22 38Q50 30 80 40Q76 72 54 72Q26 72 22 38ZM120 40Q150 30 178 38Q174 72 146 72Q124 72 120 40Z', '#5d4f5c', 2.5) + hi('M34 46L48 40M132 46L146 40', 6, .6);
+  add('glasses', 2, 1, shades);
+  add('gcaseO', 2, 1, r(8, 2, 184, 44, 18, '#fbe8df') + r(6, 34, 188, 62, 22, '#fbe8df') + r(18, 42, 164, 44, 15, '#cbb0a4', 3) + hi('M28 14H90', 5));
+  add('gcaseC', 2, 1, r(6, 10, 188, 82, 30, '#fbeae1') + l('M8 54H192', '#d9b8a9', 3.5) + r(88, 46, 24, 16, 5, '#e9c26a', 3) + hi('M30 26Q60 18 110 20', 7));
+  add('charger', 1, 1, r(8, 8, 84, 84, 18, '#b9a0ec') + e(44, 50, 26, 26, '#d8c8f8', 3) + e(44, 50, 14, 14, '#b9a0ec', 3) + r(76, 24, 9, 24, 4, '#5f4d80', 2) + e(80, 66, 4, 4, '#fff', 2) + hi('M18 28Q20 18 30 17', 5));
+  add('gimbal', 1, 2, r(24, 4, 54, 44, 12, '#4a4149') + e(52, 26, 15, 15, '#2c262c', 3) + e(48, 22, 5, 4, '#b7c4e2', 0) + r(18, 38, 18, 40, 6, '#3a3036', 3) + r(22, 66, 58, 128, 14, '#4a4149') + r(32, 78, 38, 52, 5, '#2c262c', 3) + `<path d="M34 126L58 80H68L42 128Z" fill="#fff" opacity=".25"/>` + e(51, 150, 9, 9, '#e0455a', 3) + l('M40 174H62', '#7d7079', 4));
+  add('walletO', 2, 1, r(8, 10, 172, 82, 12, '#f28ca6') + r(172, 38, 24, 24, 8, '#f28ca6', 3) + l('M94 12V90', '#c4567a', 4) + r(18, 22, 66, 58, 6, '#f9bccb', 3) + `<path d="M24 74L56 26H76L42 78Z" fill="#fff" opacity=".5"/>` + r(104, 22, 66, 26, 5, '#f9bccb', 3) + r(104, 52, 66, 28, 5, '#e9738f', 3) + r(112, 16, 50, 12, 3, '#fff4d8', 2.5));
+  add('walletC', 1, 1, r(8, 12, 80, 78, 14, '#f28ca6') + l('M18 24H76', '#fbc6d4', 4) + r(66, 40, 28, 22, 8, '#e9738f', 3) + e(76, 51, 4, 4, '#f7d36a', 2) + bow(38, 56, .55, '#fbd3de'));
+  const bill = (x, y, a) => g(`rotate(${a} ${x + 60} ${y + 26})`, r(x, y, 122, 50, 5, '#b9cf8e') + r(x + 8, y + 7, 106, 36, 3, '#dbe8b8', 2) + e(x + 61, y + 25, 13, 15, '#9db96f', 2.5) + tx(x + 24, y + 32, 20, '20', '#6f8a48'));
+  add('money', 2, 1, bill(20, 34, -14) + bill(58, 22, 12) + e(30, 26, 15, 15, '#d9d5dc', 3) + e(56, 14, 11, 11, '#d98d5b', 3) + e(24, 80, 14, 14, '#d98d5b', 3) + e(150, 82, 15, 15, '#d9d5dc', 3) + e(180, 32, 12, 12, '#d9d5dc', 3));
+  add('passport', 1, 1, g('rotate(12 50 50)', r(30, 12, 60, 78, 6, '#3f5a9c')) + g('rotate(-6 50 50)', r(10, 10, 62, 80, 6, '#a8384e') + e(41, 44, 16, 16, 'none', 3).replace(INK, '#f2cd72') + l('M41 28V60M25 44H57M30 34Q41 40 52 34M30 54Q41 48 52 54', '#f2cd72', 2.5) + l('M26 72H56', '#f2cd72', 4)));
+
+  /* ---------- L7, L8 ---------- */
+  add('iron', 1, 2, p('M50 6Q88 50 88 110V172Q88 188 72 188H28Q12 188 12 172V110Q12 50 50 6Z', '#cfd4dc') + p('M50 34Q74 66 74 112V176H26V112Q26 66 50 34Z', '#f7a9bd', 3.5) + r(38, 68, 24, 104, 11, '#ef7f9c') + r(43, 92, 14, 26, 5, '#fff', 2.5) + e(50, 136, 5, 5, '#fff', 2) + hi('M22 96Q24 66 38 46', 6));
+  add('mcaseO', 2, 2, p('M18 78Q12 8 48 8H152Q188 8 182 78Z', '#f58fa8') + r(32, 20, 136, 48, 12, '#d9637f', 3) + rep(4, i => r(50 + i * 27, 28, 16, 34, 5, ['#8c3f52', '#fbd3df', '#e0455a', '#4a3a42'][i], 3)) + r(8, 70, 184, 122, 26, '#f58fa8') + r(22, 82, 156, 96, 16, '#d9637f', 3) + l('M100 84V176M102 124H176', '#f9bccb', 6) + e(60, 118, 25, 24, '#fbd9de', 3) + l('M36 156H86', '#f9bccb', 6) + e(142, 104, 17, 14, '#4a3a42', 3));
+  add('mcaseC', 2, 2, r(8, 14, 184, 176, 44, '#f3809d') + r(20, 26, 160, 150, 34, '#f799af', 0) + l('M10 130Q100 146 190 130', '#c9506f', 5) + tx(100, 100, 44, 'J', '#f7d36a', 'Lilita') + p('M18 128L4 146L16 154L26 136Z', '#f7d36a', 3) + hi('M34 66Q36 38 66 34', 9));
+  add('brushes', 2, 1, g('rotate(8 100 30)', r(78, 20, 110, 15, 7, '#f0a883') + r(60, 17, 24, 21, 3, '#e9c26a', 3) + p('M62 16Q22 8 6 28Q22 46 62 40Z', '#7d5148')) + g('rotate(-8 90 72)', r(12, 60, 96, 13, 6, '#f0a883') + r(100, 57, 20, 19, 3, '#e9c26a', 3) + p('M118 56Q146 50 158 66Q146 80 118 78Z', '#7d5148')) + p('M152 66Q190 50 194 74T164 94Q146 92 152 66Z', '#f58fb2'));
+  add('hat', 2, 2, e(98, 98, 92, 90, '#eba668') + l('M22 98A76 74 0 0 1 174 98A76 74 0 0 1 22 98M34 98A64 62 0 0 1 162 98', '#c97f43', 3) + e(94, 88, 54, 52, '#f2b77c') + p('M42 98Q46 144 94 146T146 98Q142 126 94 128T42 98Z', '#fff6ea', 3) + bow(146, 138, 1.5, '#fff6ea') + hi('M62 62Q72 48 90 46', 7, .5));
+  add('towel', 1, 2, r(8, 10, 84, 182, 30, '#fbf0d6') + e(50, 32, 40, 22, '#fff8e6', 3.5) + l('M50 32Q62 24 70 34T48 44T30 30T54 18', '#d9bd8c', 3) + rep(9, i => e(26 + (i % 3) * 22, 76 + (i / 3 | 0) * 36, 3, 3, '#f0b8a0', 0)) + l('M14 170H86', '#e8cf9e', 5));
+  add('camera2', 1, 2, l('M20 26Q50-10 80 26', INK, 13) + l('M20 26Q50-10 80 26', '#a4562f', 7) + r(8, 24, 84, 168, 14, '#b06a43') + r(8, 24, 84, 40, 12, '#d8d3d6') + r(16, 34, 24, 16, 4, '#4a3a42', 3) + e(72, 42, 9, 9, '#8d858c', 3) + e(50, 118, 34, 34, '#d8d3d6') + e(50, 118, 26, 26, '#3a3036', 3) + e(50, 118, 13, 13, '#5f6a92', 3) + e(42, 108, 6, 5, '#fff', 0) + r(24, 164, 52, 14, 4, '#8a4526', 3));
+  add('jewel', 1, 2, r(6, 6, 88, 188, 14, '#f3b0b8') + rep(8, i => r(14 + (i % 2) * 37, 14 + (i / 2 | 0) * 43, 34, 40, 5, '#fbe6dc', 2.5)) + rep(4, i => e(31, 34 + i * 43, 9, 9, 'none', 0).replace('fill="none"', 'fill="none" stroke="#d9a43e" stroke-width="4"')) + rep(3, i => flower(68, 36 + i * 43, .7, ['#f58fb2', '#fff', '#a9c8f0'][i])) + e(68, 164, 7, 7, '#fff', 2.5));
+  add('tissue', 1, 1, p('M6 14L14 8L22 14L30 8L38 14L46 8L54 14L62 8L70 14L78 8L86 14L94 10V90L86 94L78 88L70 94L62 88L54 94L46 88L38 94L30 88L22 94L14 88L6 92Z', '#7fc6ee') + r(24, 28, 52, 42, 8, '#f3fbff', 3) + tx(50, 55, 17, 'WIPE', '#3c86b4') + e(16, 26, 3, 3, '#fff', 0) + e(84, 78, 4, 4, '#fff', 0) + e(16, 76, 3, 3, '#fff', 0));
+  add('lens', 1, 1, e(50, 56, 43, 38, '#3f363c') + e(50, 44, 43, 36, '#574b53') + e(50, 44, 31, 25, '#332b31', 3) + e(50, 44, 17, 13, '#566088', 2.5) + e(42, 38, 6, 4, '#fff', 0) + hi('M14 36Q20 18 38 13', 4, .4));
+  add('aidO', 1, 1, r(10, 6, 80, 34, 10, '#fbeeee') + r(40, 14, 20, 7, 1, '#e0455a', 0) + r(46.5, 8, 7, 20, 1, '#e0455a', 0) + r(6, 34, 88, 60, 13, '#ef7f93') + r(16, 42, 68, 34, 8, '#b84f68', 3));
+  add('aidC', 1, 1, r(6, 12, 88, 80, 16, '#ef7f93') + r(16, 20, 68, 62, 11, '#fff5f3', 3) + r(42, 30, 16, 42, 3, '#e0455a', 0) + r(29, 43, 42, 16, 3, '#e0455a', 0) + r(38, 5, 24, 12, 5, '#ef7f93', 3));
+  add('pills', 1, 1, g('rotate(14 66 34)', r(42, 6, 48, 52, 6, '#f7c4d2') + rep(6, i => e(56 + (i % 2) * 20, 18 + (i / 2 | 0) * 14, 6, 5, '#fff', 2))) + g('rotate(-12 30 34)', r(8, 12, 40, 46, 5, '#e6e2f0') + rep(4, i => e(20 + (i % 2) * 16, 26 + (i / 2 | 0) * 16, 5, 6, '#ef7f93', 2))) + e(34, 74, 20, 19, '#f5d4b8') + e(34, 74, 9, 8, '#fff7ee', 3) + g('rotate(-14 72 78)', r(52, 68, 42, 18, 8, '#f5c79a') + r(66, 68, 14, 18, 2, '#fff1dd', 2)));
+
+  /* ---------- hộp cơm ---------- */
+  function cup(w, c, inn) { // khay giấy gợn sóng 1 hàng
+    const W = w * 100, n = w * 7, s = (W - 12) / n; let d = 'M6 10';
+    for (let i = 0; i < n; i++) d += `q${s / 2} -8 ${s} 0`; d += `L${W - 10} 90`;
+    for (let i = 0; i < n; i++) d += `q${-(s - 8 / n) / 2} 8 ${-(s - 8 / n)} 0`;
+    return p(d + 'Z', c) + r(16, 18, W - 32, 64, 8, mix(c, '#5a2a20', .35), 0) + inn;
+  }
+  const slice = (x, y, k, o, i) => e(x, y, 15 * k, 15 * k, o, 3) + e(x, y, 10 * k, 10 * k, i, 0);
+  add('cuc', 2, 1, cup(2, '#d8475a', rep(12, i => { const x = 32 + (i % 6) * 27 + (i > 5 ? 6 : 0), y = i > 5 ? 62 : 36; return slice(x - 3, y, 1.15, '#6fae3c', '#d9f0a4') + e(x - 3, y, 3, 3, '#9ccc5a', 0); })));
+  const fish = c => p('M8 34Q30 6 90 12Q160 10 192 22Q196 60 188 78Q120 96 30 90Q4 80 8 34Z', c);
+  add('salmon', 2, 1, fish('#f47b4c') + l('M36 20Q24 50 36 82M66 16Q50 50 64 84M98 16Q82 50 96 86M130 16Q114 50 128 84M160 18Q146 50 158 80', '#fdc3a2', 5) + p('M10 72Q100 98 190 70L188 80Q120 98 30 92Q12 88 10 72Z', '#d9cfd2', 3) + hi('M40 22Q80 14 130 18', 5, .5));
+  add('salmonC', 2, 1, p('M4 60L18 86L60 92L120 90L180 92L196 66L190 88L10 90Z', '#e3e0e6', 3) + fish('#e0652d') + l('M38 20Q24 48 38 80M72 16Q56 50 70 84M108 16Q92 50 106 84M144 18Q128 50 142 82', '#7d2f16', 9) + l('M54 26Q46 50 54 72M90 24Q80 50 88 74M126 24Q116 50 124 74', '#f9a35d', 5) + hi('M40 22Q80 14 130 18', 5, .5));
+  add('carrot', 2, 1, cup(2, '#f2c14a', rep(11, i => { const x = 32 + (i % 6) * 27 + (i > 5 ? 13 : 0), y = i > 5 ? 62 : 38; return slice(x - 3, y, 1.15, '#ee7a22', '#fb9a3c') + l(`M${x - 8} ${y}H${x + 2}M${x - 3} ${y - 5}V${y + 5}`, '#d9641a', 2); })));
+  add('pan', 2, 2, r(10, 24, 180, 168, 14, '#3d5a8c') + r(20, 30, 160, 150, 10, '#2d4570', 0) + e(70, 180, 4, 4, '#ff6a5a', 0) + r(24, 4, 152, 150, 14, '#e8a33c') + r(24, 0, 152, 142, 14, '#54505e') + r(38, 12, 124, 116, 8, '#3a3744', 3) + hi('M48 24H90', 6, .25) + r(90, 144, 20, 20, 3, '#c9ccd4', 3) + r(86, 160, 28, 56, 11, '#c9733a') + hi('M96 172V196', 5, .4));
+  add('eggs', 1, 1, g('rotate(-14 36 44)', p('M36 6Q64 24 62 56T36 84T10 56T36 6Z', '#ee9560')) + g('rotate(10 66 60)', p('M66 22Q92 40 90 68T66 96T42 68T66 22Z', '#f2a26c')) + hi('M26 26Q22 36 22 44M58 42Q54 52 54 60', 6, .6));
+  add('tama', 1, 1, cup(1, '#8fd0a8', rep(3, i => r(20 + i * 20, 22 + (i % 2) * 3, 24, 54, 9, '#f8d24a', 3) + l(`M${28 + i * 20} 34Q${36 + i * 20} 48 ${28 + i * 20} 62`, '#e0a92c', 2.5))));
+  add('riceB', 2, 2, p('M20 40Q12 8 52 12Q100 2 150 12Q190 8 184 44Q194 100 184 160H16Q6 100 20 40Z', '#fbf6f2') + rep(26, i => g(`rotate(${i * 47} ${34 + (i * 37) % 134} ${30 + (i * 53) % 112})`, e(34 + (i * 37) % 134, 30 + (i * 53) % 112, 6, 3, i % 3 ? '#4a3a42' : '#d98d5b', 0))) + p('M10 192V150L22 164L32 144L46 164L58 146L72 164L86 144L100 164L114 146L128 164L142 144L156 164L170 146L180 162L190 150V192Z', '#6fae3c', 3.5));
+
+  const riceBall = p('M100 18Q124 18 142 52L178 128Q188 172 150 178H50Q12 172 22 128L58 52Q76 18 100 18Z', '#fdfbf8') + rep(18, i => g(`rotate(${i * 61} ${48 + (i * 41) % 106} ${66 + (i * 29) % 96})`, e(48 + (i * 41) % 106, 66 + (i * 29) % 96, 6, 3.2, '#ebe3e0', 0)));
+  const plate = r(6, 6, 188, 188, 24, '#eef4fb') + r(18, 18, 164, 164, 16, '#fbfdff', 0) + l('M20 20H180V180H20Z', '#8fb3dd', 3) + flower(32, 34, .7, '#8fb3dd', '#fff') + flower(168, 168, .7, '#8fb3dd', '#fff');
+  const lettuce = p(rep(16, i => { const a = i / 16 * 6.283, b = (i + 1) / 16 * 6.283, m = (a + b) / 2; const f = (t, k) => `${(100 + Math.cos(t) * k).toFixed(0)} ${(104 + Math.sin(t) * k * .96).toFixed(0)}`; return (i ? '' : 'M' + f(a, 88)) + `Q${f(m, 112)} ${f(b, 88)}`; }) + 'Z', '#94cf4e');
+  const catEars = p('M42 74L38 12L86 40Z', '#fdfbf8') + p('M158 74L162 12L114 40Z', '#fdfbf8') + p('M50 56L48 28L70 42Z', '#f7a3b0', 0) + p('M150 56L152 28L130 42Z', '#f7a3b0', 0);
+  const catHead = p('M100 32Q168 30 178 100Q184 178 100 180T22 100Q32 30 100 32Z', '#fdfbf8') + l('M84 36V52M100 34V56M116 36V52', '#4a3a42', 7);
+  const catFace = e(68, 92, 7, 8, '#3a3036', 0) + e(132, 92, 7, 8, '#3a3036', 0) + l('M90 102Q95 110 100 102Q105 110 110 102M36 100L16 94M36 112L14 114M164 100L184 94M164 112L186 114', '#3a3036', 5) + p('M58 128H142L148 180Q100 190 52 180Z', '#35513a', 3) + l('M70 144H90M108 156H130M76 168H94', '#4c6e50', 3);
+  add('riceP', 2, 2, plate + riceBall);
+  add('riceEar', 2, 2, plate + catEars + catHead);
+  add('riceFace', 2, 2, plate + riceBall + g('translate(0 4)', catFace));
+  add('cat', 2, 2, lettuce + catEars + catHead + catFace);
+  add('ears', 1, 1, r(8, 8, 84, 84, 14, '#fbf8f4') + r(17, 17, 66, 66, 9, '#ede6e2', 0) + p('M20 72L26 34L48 60Z', '#fff', 3) + p('M27 62L30 46L39 57Z', '#f7a3b0', 0) + p('M80 72L74 34L52 60Z', '#fff', 3) + p('M73 62L70 46L61 57Z', '#f7a3b0', 0));
+  add('face', 2, 1, r(6, 8, 188, 84, 14, '#fbf8f4') + r(16, 18, 168, 64, 9, '#ede6e2', 0) + r(84, 24, 92, 52, 4, '#35513a', 3) + l('M96 36H120M130 52H160M100 64H124', '#4c6e50', 3) + e(36, 42, 5, 6, '#3a3036', 0) + e(66, 42, 5, 6, '#3a3036', 0) + l('M44 54Q48 60 51 54Q55 60 59 54M28 54L20 52M28 62L20 64M73 54L80 52M73 62L80 64', '#3a3036', 3.5));
+  add('egg', 1, 1, cup(1, '#f491b4', '') + p('M50 14Q82 32 80 58T50 84T20 58T50 14Z', '#fffdf8', 3) + e(50, 56, 18, 18, '#f7a428', 2.5) + e(44, 50, 5, 4, '#ffe2a0', 0));
+  add('okra', 1, 1, cup(1, '#e9bd3c', rep(6, i => { const x = 28 + (i % 3) * 22, y = 36 + (i / 3 | 0) * 28; return g(`translate(${x} ${y})`, rep(5, k => g(`rotate(${k * 72})`, e(0, -7, 6, 8, '#6fae3c', 2))) + rep(5, k => g(`rotate(${k * 72})`, e(0, -6, 2.2, 2.6, '#f3f7d0', 0))) + e(0, 0, 3, 3, '#f3f7d0', 0)); })));
+  const shrimp = (c, crisp) => p('M-8-62L-26-88L-8-80L0-94L8-80L26-88L8-62Z', '#e8543a', 3.5) + p('M-16-62Q0-72 16-62Q32 0 26 56Q0 88-26 56Q-32 0-16-62Z', c) + (crisp ? rep(12, i => e(-14 + (i * 13) % 30, -44 + i * 9, 4, 3, i % 2 ? '#c97a1c' : '#fbd27a', 0)) : rep(12, i => e(-14 + (i * 13) % 30, -44 + i * 9, 3, 2, '#e3cf9e', 0)));
+  add('tempR', 2, 2, plate + g('translate(58 100) rotate(-14) scale(.86)', shrimp('#f8ebc4')) + g('translate(98 106) rotate(-6) scale(.86)', shrimp('#f8ebc4')) + g('translate(142 100) rotate(8) scale(.86)', shrimp('#f8ebc4')));
+  const lett1 = p(rep(14, i => { const a = i / 14 * 6.283, b = (i + 1) / 14 * 6.283, m = (a + b) / 2, f = (t, k) => `${(50 + Math.cos(t) * 42 * k).toFixed(0)} ${(100 + Math.sin(t) * 88 * k).toFixed(0)}`; return (i ? '' : 'M' + f(a, 1)) + `Q${f(m, 1.28)} ${f(b, 1)}`; }) + 'Z', '#94cf4e');
+  add('temp', 1, 2, lett1 + g('translate(35 98) rotate(-4) scale(.86 .98)', shrimp('#f0a534', 1)) + g('translate(66 104) rotate(184) scale(.86 .98)', shrimp('#f0a534', 1)));
+  const stove = (c, oil, handle) => r(14, 28, 172, 166, 18, c) + r(26, 40, 148, 130, 12, '#4a4452', 3) + handle + e(100, 96, 80, 78, '#6a6672') + e(100, 94, 66, 63, oil, 3.5) + rep(7, i => e(66 + (i * 31) % 70, 66 + (i * 23) % 58, 5 - i % 3, 5 - i % 3, '#fff2b0', 1.5)) + hi('M54 74Q64 50 88 44', 6, .5);
+  add('pot', 2, 2, stove('#f3efe9', '#e5b53a', r(2, 74, 24, 44, 11, '#6a6672') + r(174, 74, 24, 44, 11, '#6a6672')));
+  add('berry', 1, 1, cup(1, '#e6bd6a', e(34, 38, 14, 13, '#4a5fa8', 3) + e(66, 36, 14, 14, '#d63a5c', 3) + e(50, 58, 15, 14, '#d63a5c', 3) + e(28, 66, 12, 12, '#d63a5c', 3) + e(74, 64, 13, 12, '#4a5fa8', 3) + l('M30 36L38 40M62 34L70 38M46 56L54 60M70 62L78 66', '#ffffff', 3)));
+
+  /* ---------- kimbap ---------- */
+  const matB = r(2, 6, 296, 288, 6, '#e6c67e') + l(rep(14, i => `M4 ${22 + i * 20}H296`), '#c9a254', 2.5) + r(16, 14, 268, 272, 6, '#35513a') + p('M38 34Q90 26 150 32T262 34Q268 90 264 150T262 264Q200 270 150 266T38 264Q32 200 36 150T38 34Z', '#fdfaf4', 3) + rep(30, i => g(`rotate(${i * 53} ${54 + (i * 67) % 194} ${50 + (i * 43) % 200})`, e(54 + (i * 67) % 194, 50 + (i * 43) % 200, 7, 3.5, '#efe6da', 0)));
+  const sticks = (y, c, n = 4) => rep(n, i => l(`M34 ${y + i * 11}Q150 ${y + i * 11 + (i % 2 ? 4 : -4)} 266 ${y + i * 11}`, INK, 13) + l(`M34 ${y + i * 11}Q150 ${y + i * 11 + (i % 2 ? 4 : -4)} 266 ${y + i * 11}`, c, 9));
+  add('mat', 3, 3, matB); add('mat2', 3, 3, matB + sticks(150, '#f0802c') + sticks(200, '#a5d65a', 5));
+  const tray = (w, inn) => r(5, 8, w * 100 - 10, 84, 13, '#f3eefa') + r(14, 17, w * 100 - 28, 66, 8, '#d9cfe8', 0) + inn;
+  const mini = (y, c, n) => rep(n, i => l(`M20 ${y + i * 8}Q100 ${y + i * 8 + (i % 2 ? 3 : -3)} 180 ${y + i * 8}`, INK, 10) + l(`M20 ${y + i * 8}Q100 ${y + i * 8 + (i % 2 ? 3 : -3)} 180 ${y + i * 8}`, c, 7));
+  add('veg', 2, 1, tray(2, mini(25, '#a5d65a', 4) + mini(60, '#f0802c', 3)));
+  add('avo', 2, 1, tray(2, rep(6, i => g(`translate(${32 + i * 27} 50) rotate(${i % 2 ? 24 : -14})`, p('M-6-32Q26-20 16 16Q8 34-8 30Q8 8-6-32Z', '#e3ec8e', 3) + l('M-3-30Q26-18 16 14', '#7fb23c', 5)))));
+  add('crab', 2, 1, tray(2, rep(4, i => r(20, 20 + i * 15.5, 160, 14, 5, '#f0704c', 2.5) + l(rep(7, k => `M${36 + k * 21} ${22 + i * 15.5}L${28 + k * 21} ${32 + i * 15.5}`), '#fcc7ae', 3))));
+  const cap = (y, a) => e(50, y, 40, 20, '#35513a') + e(50, y, 33, 15, '#fdfaf4', 2) + e(42, y - 2, 8, 6, a ? '#f0704c' : '#e3ec8e', 1.5) + e(56, y - 4, 8, 5, '#f0802c', 1.5) + e(52, y + 6, 10, 4, '#a5d65a', 1.5);
+  const roll = a => p('M10 30Q12 8 50 8T90 30V268H10Z', '#3d5c42') + l('M24 60Q40 66 30 90M60 120Q74 130 64 150M26 190Q40 200 32 220M66 40L74 54', '#557a5a', 4) + hi('M26 34V230', 7, .22) + cap(270, a);
+  add('rollA', 1, 3, roll(0)); add('rollB', 1, 3, roll(1));
+  const cut = a => rep(5, i => { const y = 44 + i * 53; return p(`M10 ${y - 24}Q50 ${y - 44} 90 ${y - 24}V${y + 4}Q90 ${y + 24} 50 ${y + 24}T10 ${y + 4}Z`, '#3d5c42') + g(`translate(0 ${y - 22})`, cap(22, a)); });
+  add('cutA', 1, 3, cut(0)); add('cutB', 1, 3, cut(1));
+  const broccoli = (x, y) => l(`M${x} ${y + 4}V${y + 18}`, '#a9d36a', 10) + e(x - 9, y + 2, 10, 9, '#4f9e3e', 3) + e(x + 9, y + 2, 10, 9, '#4f9e3e', 3) + e(x, y - 7, 12, 10, '#62b34c', 3);
+  add('broc', 1, 1, cup(1, '#8fd0d8', broccoli(34, 36) + broccoli(66, 38) + broccoli(50, 60)));
+  const blade = '#dfe4ea';
+  add('knifeH', 3, 1, p('M8 40Q90 28 204 32V66Q100 76 8 40Z', blade) + l('M30 46Q110 62 200 58', '#fff', 5) + r(200, 28, 90, 40, 12, '#a65a35') + e(222, 48, 4, 4, '#f1d9a8', 2) + e(246, 48, 4, 4, '#f1d9a8', 2) + e(270, 48, 4, 4, '#f1d9a8', 2));
+  add('knifeV', 1, 2, p('M34 6Q78 30 76 116H34Z', blade) + l('M44 30Q60 60 62 104', '#fff', 5) + r(34, 112, 34, 82, 10, '#4a4149') + e(51, 132, 4, 4, '#d8d3d6', 2) + e(51, 154, 4, 4, '#d8d3d6', 2) + e(51, 176, 4, 4, '#d8d3d6', 2));
+  const nug = (x, y, a, k = 1) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, p('M-34 0Q-40-20-16-22Q0-34 18-24Q40-22 36-2Q40 18 18 20Q0 32-16 22Q-38 20-34 0Z', '#e98b34') + e(-10, -6, 7, 5, '#fbc070', 0) + e(12, 4, 8, 5, '#c96a1c', 0) + e(6, -12, 5, 3, '#fbc070', 0));
+  add('karaage', 2, 1, p('M4 60Q-2 30 24 24Q40 0 70 12Q100-4 130 12Q166 0 178 26Q204 40 194 66Q186 96 150 90Q100 102 50 92Q10 96 4 60Z', '#94cf4e') + nug(48, 50, -10) + nug(100, 54, 12, 1.1) + nug(152, 50, -6));
+  add('octo', 1, 1, cup(1, '#f2a3a0', g('translate(50 48)', p('M-24 8Q-28-28 0-28T24 8L30 26L16 22L8 32L0 22L-10 32L-16 22L-30 26Z', '#ec6a3c') + e(-8, -4, 3, 4, '#3a3036', 0) + e(8, -4, 3, 4, '#3a3036', 0) + l('M-4 6Q0 10 4 6', '#3a3036', 3))));
+  add('kimchi', 1, 1, cup(1, '#a9dbe0', p('M18 40Q30 18 50 30Q72 16 82 40Q88 66 66 74Q40 82 24 70Q12 58 18 40Z', '#f08a5c', 3) + l('M28 44Q40 36 50 48T74 42M30 60Q44 54 54 64T74 58', '#fbe3cf', 7)));
+
+  /* ---------- gà rán ---------- */
+  const drum = (c, bone) => p('M40-6Q56-18 66-8Q78-10 76 2Q80 14 66 12Q56 22 40 8Z', bone, 3.5) + p('M-62-6Q-60-40-16-38Q20-32 46-8V10Q18 34-20 36Q-60 34-62-6Z', c);
+  const steel = r(4, 6, 192, 188, 22, '#e8ebf0') + r(18, 20, 164, 160, 14, '#cfd5de', 3);
+  const two = (c, b, extra = '') => g('translate(92 66) rotate(8) scale(1.12)', drum(c, b) + extra) + g('translate(108 134) rotate(188) scale(1.12)', drum(c, b) + extra);
+  add('chR', 2, 2, steel + two('#f59aa8', '#fbe3e0', hi('M-46-14Q-34-28-10-26', 7, .6)));
+  add('chB', 2, 2, steel + two('#f3dca0', '#f7e8be', hi('M-46-14Q-34-28-10-26', 7, .6) + rep(5, i => e(-40 + i * 16, 14 - (i % 2) * 14, 5, 3, '#e3c47a', 0))));
+  add('batter', 2, 2, e(100, 104, 92, 90, '#d9c8ba') + e(100, 96, 92, 88, '#f3e9df') + e(100, 96, 76, 72, '#f8e2a0', 3.5) + l('M60 96Q66 58 104 60T140 100T98 128T80 98T106 84', '#e8c668', 7) + hi('M36 66Q48 40 76 28', 7));
+  add('potato', 1, 1, e(50, 30, 27, 21, '#f3d05c') + e(28, 64, 24, 21, '#f0c84e') + e(70, 66, 25, 22, '#f6d86e') + rep(6, i => e(26 + (i * 23) % 52, 28 + (i * 17) % 46, 2, 1.6, '#b98c2e', 0)) + hi('M36 22Q42 16 50 16', 5));
+  const fry = (n, W, H, ox, oy, c) => rep(n, i => { const x = ox + (i * 47) % W, y = oy + (i * 31) % H; return g(`rotate(${(i * 57) % 130 - 65} ${x} ${y})`, r(x - 25, y - 6, 50, 12, 3, c, 3)); });
+  add('friesR', 2, 1, r(4, 6, 192, 88, 16, '#eef0f4') + r(14, 16, 172, 68, 9, '#d3d9e2', 0) + fry(16, 126, 40, 38, 32, '#f8e58e'));
+  const wax = (w, h) => p(`M4 12L${w * .3} 4L${w * .6} 12L${w - 6} 4L${w - 2} ${h * .5}L${w - 8} ${h - 6}L${w * .62} ${h - 2}L${w * .34} ${h - 10}L6 ${h - 4}L10 ${h * .5}Z`, '#fff1ee') + l(rep(Math.floor(w / 26), i => `M${18 + i * 26} 14V${h - 14}`), '#f3b1ae', 5) + l(rep(Math.floor(h / 26), i => `M12 ${22 + i * 26}H${w - 12}`), '#f3b1ae', 5);
+  add('fries', 1, 2, wax(100, 200) + fry(20, 44, 140, 28, 30, '#f7bf3a'));
+  add('chF', 2, 2, wax(200, 200) + two('#dd7a24', '#f3d9a8', rep(10, i => e(-46 + (i * 19) % 78, -22 + (i * 13) % 44, 6, 4, i % 2 ? '#a94f12' : '#f7b45c', 0))));
+  add('fryer', 2, 2, stove('#f3e6e0', '#b98a26', g('rotate(38 160 150)', r(150, 138, 74, 26, 12, '#d8394a') + e(210, 151, 5, 5, '#f8dfe0', 2)) + e(74, 182, 4, 4, '#ff5a4a', 0) + e(110, 182, 9, 9, '#6d5a8c', 3)));
+
+  /* ---------- dụng cụ giao diện ---------- */
+  const hand = `<svg viewBox="0 0 90 100">${p('M30 56V16Q30 6 39 6T48 16V44L74 50Q86 54 84 68L78 90Q76 98 66 98H42Q34 98 28 90L8 64Q4 56 12 52T26 56Z', '#ffffff', 5)}${l('M48 44V56M60 48V58M72 52V60', '#d9cbd2', 4)}</svg>`;
+  const heart = (c = '#ea3f57') => `<svg viewBox="0 0 60 56">${p('M30 52Q2 32 4 16Q8 2 20 4Q28 6 30 14Q32 6 40 4Q52 2 56 16Q58 32 30 52Z', c, 5)}${hi('M14 18Q15 12 21 12', 5)}</svg>`;
+  const coin = `<svg viewBox="0 0 60 60">${e(30, 30, 26, 26, '#f7b529', 5) + e(30, 30, 18, 18, '#fbd35c', 0) + p('M30 16L34 26L45 27L37 34L39 45L30 39L21 45L23 34L15 27L26 26Z', '#fff3c4', 2)}</svg>`;
+  const chest = `<svg viewBox="0 0 70 70">${r(8, 26, 54, 38, 6, '#e0455a') + r(4, 18, 62, 16, 5, '#ef6d7e') + r(29, 18, 12, 46, 0, '#f7c94e', 3) + bow(35, 16, .8, '#f7c94e')}</svg>`;
+
+  return { items, INK, G, r, e, p, l, hi, g, rep, mix, bow, flower, tx, hand, heart, coin, chest,
+    defs: () => Object.values(defs).join(''),
+    svg: (id, cls = '') => { const t = items[id]; return `<svg class="${cls}" viewBox="0 0 ${t.w * 100} ${t.h * 100}">${t.d}</svg>`; } };
+})();
+if (typeof module !== 'undefined') module.exports = ART;
